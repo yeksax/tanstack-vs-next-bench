@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 import { ROUTES, TARGETS, resolveRoutes, resolveTargets } from './targets.mjs'
 import { build, dirStats, isBuilt, sleep, start, version } from './lib/apps.mjs'
 import { loadTest, payload, serialLatency } from './lib/measure.mjs'
-import { aggregate, summaryMarkdown, writeReport } from './lib/report.mjs'
+import { aggregate, failureCount, summaryMarkdown, writeReport } from './lib/report.mjs'
 import { renderPng } from './lib/png.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -135,7 +135,7 @@ async function main() {
     log('\nAlvos:')
     for (const [id, t] of Object.entries(TARGETS)) log(`  ${id.padEnd(20)} ${t.aliases.join(', ').padEnd(26)} ${isBuilt(ROOT, t) ? 'compilado    ' : 'não compilado'}  ${t.label.pt}`)
     log('\nRotas:')
-    for (const [id, r] of Object.entries(ROUTES)) log(`  ${id.padEnd(10)} ${r.pt.label} — ${r.pt.note}`)
+    for (const [id, r] of Object.entries(ROUTES)) log(`  ${id.padEnd(10)} ${r.pt.label} · ${r.pt.note}`)
     log('\nCaminhos por alvo:')
     for (const [id, t] of Object.entries(TARGETS)) log(`  ${id.padEnd(20)} ${Object.values(t.routes).join('  ')}`)
     return
@@ -212,7 +212,7 @@ async function main() {
         for (const r of routes) {
           const res = await loadTest(srv.base, t.routes[r], srv.child.pid, loadOpts)
           run.routes[r] = res
-          const fail = res.errors + res.timeouts + res.non2xx
+          const fail = failureCount(res)
           log(`   ${r.padEnd(10)} ${res.rps.toFixed(0).padStart(7)} req/s   p50 ${String(res.latency.p50).padStart(5)} ms   p99 ${String(res.latency.p99).padStart(6)} ms   ${res.cpuMsPerReq.toFixed(3)} CPU-ms/req   pico ${res.peakRssMB.toFixed(0)} MB${fail ? `   ⚠ ${fail} falharam` : ''}`)
           await sleep(1000)
         }

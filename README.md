@@ -17,7 +17,7 @@ pnpm bench -t to,no -r dashboard -c 10 -d 5 -n 1
 
 Na primeira execução, o CLI instala e compila os dois apps. Depois, testa um servidor por vez com 10 conexões simultâneas, 5 segundos de aquecimento e 5 segundos de medição.
 
-Ao final, o terminal mostra um resumo e o caminho dos arquivos em `results/<data-e-hora>/`. **Abra o `report.html` no navegador** para explorar os gráficos.
+Ao final, o terminal mostra um resumo e o caminho dos arquivos em `results/<data-e-hora>/`. **Abra o `report.html` no navegador** para ver o resumo por rota.
 
 - Para escolher as versões pelo menu, rode `pnpm bench`.
 - Para testar as quatro versões em todas as rotas, rode `pnpm bench -t all`. Reserve cerca de **15 minutos**.
@@ -64,14 +64,16 @@ Comece pela rota mais parecida com a do seu app. Confira os **erros** e leia **r
 | **RSS** | Quanta memória física o servidor usa em repouso e sob carga. |
 | **TTFB e tempo total** | Quanto tempo leva para chegar o primeiro byte e para receber a resposta inteira, com uma requisição por vez. |
 
+O HTML e o PNG mostram req/s, p50, p99, CPU por resposta e pico de memória. O [resumo em Markdown](results/example/summary.md) também inclui p90, tempo de inicialização, tamanho do deploy e, quando medido, o tempo até o primeiro e o último byte.
+
 <details>
 <summary>Arquivos gerados e como exportar o PNG</summary>
 
 | Arquivo de saída | Uso |
 |---|---|
-| [`report.html`](results/example/report.html) | Abrir os gráficos interativos no navegador |
+| [`report.html`](results/example/report.html) | Comparar as versões em uma folha estática, com as barras de req/s em azul para TanStack e verde para Next.js |
 | [`summary.md`](results/example/summary.md) | Compartilhar as tabelas por rota em um pull request |
-| [`report.png`](results/example/report.png) | Enviar os gráficos como imagem |
+| [`report.png`](results/example/report.png) | Compartilhar a mesma folha em imagem |
 | [`results.json`](results/example/results.json) | Conferir os dados de cada rodada, as versões e a configuração da máquina |
 | `logs/<alvo>.log` | Investigar falhas de cada servidor |
 
@@ -107,7 +109,7 @@ No catálogo, as otimizações levaram o TanStack de 1.590 para 24.737 req/s e o
 | Next.js sem cache | 294 ms | 462 ms | 4,513 ms | 0 |
 | Next.js otimizado | 813 ms | 6.971 ms | 18,121 ms | 36 |
 
-> Os [dados brutos](results/example/results.json) registram **36 timeouts** no Next.js otimizado (7 na primeira rodada e 29 na segunda). O relatório mostra 72 erros porque o CLI soma `timeouts` a `errors`, que já inclui os timeouts do autocannon.
+> Os [dados brutos](results/example/results.json) registram **36 timeouts** no Next.js otimizado (7 na primeira rodada e 29 na segunda). O total de erros inclui cada timeout uma única vez.
 
 Sem concorrência, as duas versões otimizadas entregaram o primeiro byte em cerca de **1 ms**. A resposta completa levou **1,11 ms no TanStack** e **10,59 ms no Next.js**.
 
@@ -174,7 +176,7 @@ Os quatro apps usam o mesmo [módulo de dados](shared/data.ts), com 5.000 produt
 3. O autocannon aquece cada rota antes de medir a carga. O CLI mede o tempo de CPU do servidor e dos processos filhos e coleta o uso de memória a cada 250 ms.
 4. As rotas rodam em sequência no mesmo processo. A cada rodada, o CLI muda a ordem dos alvos e inicia cada servidor de novo.
 
-O relatório mostra a média entre rodadas para req/s, percentis, CPU e picos de memória. Por exemplo, o p99 final é a média dos p99 de cada rodada. A latência máxima é o maior valor observado. Os erros são somados. O JSON também inclui o p75 e a memória média por rodada.
+O relatório mostra a média entre rodadas para req/s, percentis, CPU e picos de memória. Por exemplo, o p99 final é a média dos p99 de cada rodada. A latência máxima é o maior valor observado. O CLI soma os erros de conexão, os timeouts e as respostas fora da faixa HTTP 2xx. O JSON também inclui o p75 e a memória média por rodada.
 
 <details>
 <summary>Como cada framework implementa as quatro rotas</summary>
@@ -209,4 +211,4 @@ Para comparar com outro cenário, consulte o [benchmark de SSR da Platformatic](
 
 - Para **mudar os dados**, edite [`shared/data.ts`](shared/data.ts) e rode com `--build`. O CLI copia esse arquivo para os apps antes de compilar.
 - Para **adicionar uma rota**, implemente-a nos quatro apps e registre-a em `ROUTES`, com o caminho de cada alvo em [`cli/targets.mjs`](cli/targets.mjs).
-- Para **adicionar um alvo**, crie o app em [`apps/`](apps/) e adicione uma entrada em [`TARGETS`](cli/targets.mjs) com o comando de inicialização, a porta, a cor e os caminhos das rotas.
+- Para **adicionar um alvo**, crie o app em [`apps/`](apps/) e adicione uma entrada em [`TARGETS`](cli/targets.mjs) com o comando de inicialização, a porta, o framework, a variante e os caminhos das rotas.

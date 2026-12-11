@@ -1,4 +1,4 @@
-# TanStack Start vs Next.js — 2026-12-11
+# TanStack Start vs Next.js - 2026-12-11
 
 Apple M4 (10 núcleos, 24 GB) · macOS 27.0 · Node v25.6.1 · 100 conexões · 20s/execução + 5s de aquecimento · 2 rodada(s) · latência do banco 10 ms
 
@@ -25,7 +25,7 @@ Apple M4 (10 núcleos, 24 GB) · macOS 27.0 · Node v25.6.1 · 100 conexões · 
 | alvo | req/s | vs melhor | p50 ms | p90 ms | p99 ms | max ms | CPU-ms/req | pico RSS MB | KB/resp | erros |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | tanstack-optimized | 1.443 | 0,91× | 66 | 77 | 116 | 3.675 | 0,786 | 575 | 45,5 | 0 |
-| next-optimized | 94 | 0,06× | 813 | 1.248 | 6.971 | 9.939 | 18,121 | 753 | 169,9 | 72 |
+| next-optimized | 94 | 0,06× | 813 | 1.248 | 6.971 | 9.939 | 18,121 | 753 | 169,9 | 36 |
 | tanstack-baseline | 1.587 | melhor | 60 | 71 | 100 | 199 | 0,690 | 535 | 45,4 | 0 |
 | next-baseline | 330 | 0,21× | 294 | 318 | 462 | 2.878 | 4,513 | 773 | 101,7 | 0 |
 

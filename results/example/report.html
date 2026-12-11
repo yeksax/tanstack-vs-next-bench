@@ -1,253 +1,606 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="pt-BR">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>TanStack Start vs Next.js benchmark</title>
-<style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TanStack Start vs Next.js · Teste de carga</title>
+  <style>
 :root {
-  color-scheme: light;
-  --bg: #f6f6f4; --card: #ffffff; --border: #e4e4e0;
-  --text: #191919; --muted: #666666; --good: #0a7a24; --bad: #c0362c;
+  color-scheme: light dark;
+  --ink: #111c2f;
+  --faint: #5b6b82;
+  --line: #d4dfef;
+  --blue: #265de9;
+  --green: #008580;
+  --sub: color-mix(in srgb, var(--ink) 26%, var(--faint));
+  --rule: color-mix(in srgb, var(--line) 88%, var(--ink));
+  --hair: color-mix(in srgb, var(--rule) 51%, transparent);
+  --body: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --mono: ui-monospace, Consolas, monospace;
 }
-@media (prefers-color-scheme: dark) {
-  :root { color-scheme: dark; --bg: #111111; --card: #191919; --border: #2c2c2c; --text: #efefef; --muted: #9c9c9c; --good: #3ccf55; --bad: #ff6b5e; }
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    --ink: #eef4fe;
+    --faint: #99acc3;
+    --line: #273349;
+    --blue: #6c9eff;
+    --green: #39d6c4;
+  }
 }
-* { box-sizing: border-box; }
-html, body { margin: 0; }
-body { background: var(--bg); color: var(--text); font: 13px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
-.wrap { max-width: 1064px; margin: 0 auto; padding: 28px 32px 40px; }
-h1 { font-size: 24px; margin: 0 0 6px; letter-spacing: -0.01em; }
-.subtitle { margin: 0; color: var(--muted); }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.chip { font-size: 12px; padding: 3px 8px; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); background: var(--card); }
-.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 18px 0 6px; font-size: 13px; }
-.legend span { display: inline-flex; align-items: center; gap: 6px; }
-.sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; flex: none; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 14px 0 4px; }
-.tile, .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
-.tile { padding: 14px 16px; }
-.tile .k { font-size: 12px; color: var(--muted); }
-.tile .v { font-size: 26px; font-weight: 650; letter-spacing: -0.02em; margin: 2px 0; font-variant-numeric: tabular-nums; }
-.tile .s { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 6px; }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.card { padding: 16px; margin-top: 12px; }
-.card h2 { font-size: 15px; margin: 0 0 2px; }
-.sub { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
-svg text { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
-svg .lbl { fill: var(--text); font-weight: 600; }
-svg .cat { fill: var(--text); font-size: 12px; }
-.tt { position: fixed; pointer-events: none; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.12); display: none; z-index: 10; }
-.tt .row { display: flex; justify-content: space-between; gap: 14px; }
-.scroll { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-size: 11.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-th, td { padding: 5px 6px; border-bottom: 1px solid var(--border); text-align: right; }
-th:nth-child(-n+2), td:nth-child(-n+2) { text-align: left; }
-th { color: var(--muted); font-weight: 500; }
-.best { color: var(--good); font-weight: 650; }
-.bad { color: var(--bad); font-weight: 650; }
-ul.notes { margin: 4px 0 0; padding-left: 18px; color: var(--muted); font-size: 12.5px; }
-ul.notes code, .method code { font-size: 11.5px; }
-.method { color: var(--muted); font-size: 12.5px; }
-.method ul { margin: 6px 0 0; padding-left: 18px; }
-@media (max-width: 700px) { .grid2 { grid-template-columns: 1fr; } .wrap { padding: 16px; } }
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+h1,
+p {
+  margin: 0;
+}
+body {
+  font: 14px / 1.4 var(--body);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+main {
+  width: min(960px, 100% - 24px);
+  margin: 0 auto;
+  padding-block: 14px;
+}
+@media (min-width: 1000px) {
+  main {
+    padding-block: 36px;
+  }
+}
+header {
+  padding: 6px 0 5px;
+}
+.top,
+.metadata,
+.measure {
+  display: flex;
+  align-items: center;
+}
+.top {
+  justify-content: space-between;
+  color: var(--sub);
+  font: 550 10px / 1.3 var(--mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+h1 {
+  font-size: clamp(24px, 4.7vw, 39px);
+  font-weight: 650;
+  line-height: 1.16;
+  letter-spacing: -0.048em;
+  margin: 13px 0 7px;
+}
+h1 i {
+  font:
+    italic 0.78em Georgia,
+    serif;
+  letter-spacing: -0.05em;
+  color: var(--sub);
+  margin: 0 0.1em;
+}
+.metadata {
+  flex-wrap: wrap;
+  color: var(--sub);
+  font-size: 12.5px;
+  gap: 4px 10px;
+}
+.metadata span:not(:last-child):after {
+  content: "·";
+  padding-left: 10px;
+  color: var(--faint);
+}
+.lead {
+  font-size: 14px;
+  letter-spacing: -0.01em;
+  margin-top: 15px;
+  line-height: 1.45;
+}
+.lead strong {
+  font-weight: 620;
+}
+table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: clamp(13px, 1.82vw, 15px);
+  line-height: 1.25;
+  margin: 19px 0 0;
+}
+col.variant {
+  width: 15%;
+}
+col.framework {
+  width: 14%;
+}
+col.rate {
+  width: 30%;
+}
+col.p50 {
+  width: 8.5%;
+}
+col.p99 {
+  width: 10%;
+}
+col.cpu {
+  width: 12%;
+}
+col.rss {
+  width: 10.5%;
+}
+th,
+td {
+  font-weight: 400;
+  padding: 5px 0;
+  text-align: right;
+  white-space: nowrap;
+}
+tbody th {
+  text-align: left;
+}
+thead th {
+  vertical-align: baseline;
+  padding: 0 0 8px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--sub);
+}
+thead th:first-child {
+  text-align: left;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.023em;
+}
+thead th small {
+  font-size: 10.5px;
+  font-weight: 400;
+  color: var(--sub);
+}
+tbody tr:first-child > * {
+  padding-top: 8px;
+}
+tbody tr:last-child > * {
+  padding-bottom: 7px;
+}
+tbody + tbody {
+  border-top: 1px solid var(--hair);
+}
+tbody th[scope="rowgroup"] {
+  font-weight: 450;
+  color: var(--sub);
+  font-size: 12px;
+  vertical-align: middle;
+}
+tbody th[scope="row"] {
+  font-size: 13px;
+  font-weight: 500;
+}
+.tanstack {
+  --tone: var(--blue);
+}
+.next {
+  --tone: var(--green);
+}
+.measure {
+  justify-content: space-between;
+  gap: 9px;
+}
+.track {
+  display: block;
+  flex: 1;
+  height: 10px;
+  border-radius: 2.5px;
+  background: color-mix(in srgb, var(--rule) 36%, transparent);
+}
+.track span {
+  display: block;
+  width: var(--val);
+  height: 10px;
+  background: var(--tone);
+  border-radius: 2.5px;
+}
+.number {
+  display: block;
+  min-width: 3.55em;
+  text-align: right;
+  font-size: 1.02em;
+  font-weight: 500;
+}
+.best .number {
+  color: color-mix(in srgb, var(--tone) 88%, var(--ink));
+  font-weight: 700;
+}
+td:not(:first-of-type):not(.hit) {
+  color: var(--sub);
+}
+td.hit {
+  color: var(--ink);
+  font-weight: 600;
+}
+.foot {
+  margin-top: 14px;
+  border-top: 1px solid var(--rule);
+  padding-top: 10px;
+  color: var(--sub);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.foot p + p {
+  margin-top: 3px;
+}
+.foot b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.mobile {
+  display: none;
+}
+.note {
+  font-size: 11.5px;
+  color: var(--sub);
+  padding-top: 4px;
+}
+.note b {
+  font-weight: 650;
+  color: var(--ink);
+}
+@media (max-width: 620px) {
+  col.rate {
+    width: 27%;
+  }
+  col.framework {
+    width: 14%;
+  }
+  col.p50 {
+    width: 9%;
+  }
+  col.p99 {
+    width: 10%;
+  }
+  col.cpu {
+    width: 13%;
+  }
+  col.rss {
+    width: 12%;
+  }
+  thead th small {
+    display: block;
+    font-size: 10px;
+    margin-top: 1px;
+  }
+  thead th {
+    vertical-align: middle;
+    font-size: 11px;
+  }
+  tbody th[scope="rowgroup"],
+  tbody th[scope="row"] {
+    font-size: 11.5px;
+  }
+  tbody th[scope="rowgroup"] {
+    white-space: normal;
+  }
+  .measure {
+    gap: 4px;
+  }
+  .top {
+    font-size: 9px;
+  }
+  .metadata {
+    font-size: 11px;
+    gap: 4px 7px;
+  }
+  .metadata span:not(:last-child):after {
+    padding-left: 7px;
+  }
+  .metadata span:nth-child(4):after {
+    content: none;
+  }
+  .wide {
+    display: none;
+  }
+}
+@media (max-width: 490px) {
+  .mobile {
+    display: inline;
+  }
+  .desktop {
+    display: none;
+  }
+  header {
+    padding-top: 3px;
+  }
+  .lead {
+    font-size: 13px;
+    margin-top: 12px;
+  }
+  h1 {
+    font-size: clamp(21px, 7.25vw, 30px);
+    margin-top: 11px;
+  }
+  .metadata {
+    font-size: 10.5px;
+    gap: 3px 5px;
+  }
+  .metadata span:not(:last-child):after {
+    padding-left: 5px;
+  }
+  col.variant {
+    width: 0;
+  }
+  col.framework {
+    width: 22%;
+  }
+  col.rate {
+    width: 22%;
+  }
+  col.p50 {
+    width: 10%;
+  }
+  col.p99 {
+    width: 14%;
+  }
+  col.cpu {
+    width: 18%;
+  }
+  col.rss {
+    width: 14%;
+  }
+  table {
+    font-size: clamp(11.5px, 3.15vw, 13px);
+    margin-top: 17px;
+  }
+  thead th {
+    font-size: 10.5px;
+    padding-bottom: 6px;
+  }
+  thead th:first-child {
+    font-size: 13.5px;
+    white-space: normal;
+  }
+  thead th small {
+    font-size: 9px;
+  }
+  tbody th[scope="rowgroup"] {
+    font-size: 0;
+  }
+  tbody th[scope="row"] {
+    font-size: 11px;
+  }
+  tbody th[scope="row"] .mobile {
+    display: block;
+    color: var(--sub);
+    font-size: 9.5px;
+    margin-top: 1px;
+  }
+  tbody tr:first-child > * {
+    padding-top: 6px;
+  }
+  tbody tr:last-child > * {
+    padding-bottom: 6px;
+  }
+  .measure {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+  }
+  .number {
+    min-width: 0;
+    grid-row: 1;
+    font-size: 1.06em;
+  }
+  .track,
+  .track span {
+    height: 5px;
+  }
+  .note,
+  .foot {
+    font-size: 10.5px;
+  }
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  :root {
+    color-scheme: light;
+  }
+  body {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  main {
+    width: 100%;
+    padding: 0;
+  }
+  section {
+    break-inside: avoid;
+  }
+  table {
+    margin-top: 16px;
+  }
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1 id="title"></h1>
-  <p class="subtitle" id="subtitle"></p>
-  <div class="chips" id="chips"></div>
-  <div class="legend" id="legend"></div>
-  <div class="tiles" id="tiles"></div>
-
-  <div class="card"><h2 data-t="rpsTitle"></h2><p class="sub" data-t="rpsSub"></p><div id="rps"></div></div>
-  <div class="grid2">
-    <div class="card"><h2 data-t="p50Title"></h2><p class="sub" data-t="msLoad"></p><div id="p50"></div></div>
-    <div class="card"><h2 data-t="p99Title"></h2><p class="sub" data-t="msLoad"></p><div id="p99"></div></div>
-  </div>
-  <div class="grid2">
-    <div class="card"><h2 data-t="cpuTitle"></h2><p class="sub" data-t="cpuSub"></p><div id="cpu"></div></div>
-    <div class="card"><h2 data-t="rssTitle"></h2><p class="sub" data-t="rssSub"></p><div id="rss"></div></div>
-  </div>
-  <div class="grid2" id="serialRow">
-    <div class="card"><h2 data-t="ttfbTitle"></h2><p class="sub" data-t="serialSub"></p><div id="ttfb"></div></div>
-    <div class="card"><h2 data-t="totalTitle"></h2><p class="sub" data-t="serialSub"></p><div id="total"></div></div>
-  </div>
-  <div class="card"><h2 data-t="footTitle"></h2><p class="sub" data-t="footSub"></p><div id="foot"></div></div>
-  <div class="card"><h2 data-t="tableTitle"></h2><p class="sub" id="tableSub"></p><div class="scroll" id="table"></div></div>
-  <div class="card"><h2 data-t="whatTitle"></h2><div class="grid2" id="what"></div></div>
-  <div class="card method"><h2 style="color:var(--text)" data-t="methodTitle"></h2><ul id="method"></ul></div>
-</div>
-<div class="tt" id="tt"></div>
-<script>
-const DATA = {"lang":"pt","meta":{"date":"2026-12-11T20:58:12.904Z","cpu":"Apple M4","cores":10,"memGB":24,"node":"v25.6.1","platform":"macOS 27.0","react":"19.3.1","duration":20,"warmup":5,"connections":100,"rounds":2,"timeout":10,"serial":60,"dbLatency":10,"targets":["tanstack-optimized","next-optimized","tanstack-baseline","next-baseline"],"routes":["home","products","dashboard","api"],"lang":"en"},"targets":[{"id":"tanstack-optimized","label":"TanStack Start · otimizado","color":"#257de0","colorDark":"#338ced","versionLabel":"TanStack Start 1.170.1","notes":["Inicial + catálogo pré-renderizados pelo Nitro (\u003ccode>prerender.routes\u003c/code>), servidos como arquivo com ETag","Dashboard: SSR por request (cookie lido num \u003ccode>createServerFn\u003c/code>), linhas de um \u003ccode>defineCachedFunction\u003c/code> do Nitro (1 h, SWR)","API: dados em cache + \u003ccode>routeRules: { swr: 3600 }\u003c/code> do Nitro guardando a resposta inteira","Headers \u003ccode>Cache-Control\u003c/code> por rota para CDN"]},{"id":"next-optimized","label":"Next.js · otimizado","color":"#f47230","colorDark":"#e76624","versionLabel":"Next.js 16.5.1","notes":["\u003ccode>cacheComponents: true\u003c/code> + \u003ccode>partialPrefetching\u003c/code> (padrão do \u003ccode>create-next-app\u003c/code>)","Inicial pré-renderizada; catálogo com \u003ccode>generateStaticParams\u003c/code> + \u003ccode>\"use cache\"\u003c/code> / \u003ccode>cacheLife(\"hours\")\u003c/code>","Dashboard: Partial Prerendering — shell estático + tabela em cache, saudação via cookie em \u003ccode>&lt;Suspense&gt;\u003c/code>","API: route handler + \u003ccode>generateStaticParams\u003c/code> + dados com \u003ccode>\"use cache\"\u003c/code>, pré-renderizado no build"]},{"id":"tanstack-baseline","label":"TanStack Start · baseline","color":"#00b894","colorDark":"#00a888","versionLabel":"TanStack Start 1.170.1","notes":["Toda rota renderizada a cada request, sem cache","\u003ccode>loader\u003c/code> de rota; dashboard lê o cookie num \u003ccode>createServerFn\u003c/code>","Server route para a API"]},{"id":"next-baseline","label":"Next.js · baseline","color":"#f2a600","colorDark":"#d28e05","versionLabel":"Next.js 16.5.1","notes":["Toda rota renderizada a cada request: \u003ccode>dynamic = \"force-dynamic\"\u003c/code>, Cache Components desligado","Server components do App Router","Route handler para a API"]}],"routes":[{"id":"home","label":"Página inicial","tiny":"Inicial","note":"SSR ou pré-renderizada"},{"id":"products","label":"Catálogo de produtos","tiny":"Catálogo","note":"200 linhas, igual p/ todos"},{"id":"dashboard","label":"Dashboard personalizado","tiny":"Dashboard","note":"lê cookies + 200 linhas"},{"id":"api","label":"API JSON","tiny":"API","note":"200 linhas, ~22 KB"}],"agg":{"tanstack-optimized":{"coldStartMs":104.47302099999598,"idleRssMB":58.0703125,"html":{"home":2.08984375,"products":45.10546875,"dashboard":45.236328125,"api":21.5673828125},"serial":{"home":{"ttfbMs":0.21012499999983447,"totalMs":0.23908299999993687},"products":{"ttfbMs":0.21816600000011022,"totalMs":0.24891700000011951},"dashboard":{"ttfbMs":1.0752500000000964,"totalMs":1.1080830000000788},"api":{"ttfbMs":0.1955840000000535,"totalMs":0.2169579999999769}},"deployMB":2.5191707611083984,"deployFiles":53,"clientJsKB":342.767578125,"clientJsGzKB":110.06640625,"scripts":3,"routes":{"home":{"rps":34201.005,"avg":2.355,"p50":2,"p75":2,"p90":3,"p99":17.5,"max":103,"cpuCores":1.938297101473407,"cpuMsPerReq":0.056754338574580177,"peakRssMB":195.3125,"kbPerResponse":2.3359375,"throughputMBs":78.0109375,"failed":0},"products":{"rps":24737.199999999997,"avg":3.575,"p50":3,"p75":3.5,"p90":4.5,"p99":21,"max":73,"cpuCores":1.9988914080266937,"cpuMsPerReq":0.081345735426425,"peakRssMB":290.296875,"kbPerResponse":45.353515625,"throughputMBs":1095.58125,"failed":0},"dashboard":{"rps":1442.5,"avg":68.85,"p50":65.5,"p75":69,"p90":76.5,"p99":115.5,"max":3675,"cpuCores":1.1307356368506725,"cpuMsPerReq":0.7857383614008993,"peakRssMB":574.7890625,"kbPerResponse":45.51171875,"throughputMBs":64.111328125,"failed":0},"api":{"rps":13125.45,"avg":7.0649999999999995,"p50":6,"p75":7,"p90":8,"p99":22,"max":79,"cpuCores":0.9609370139093882,"cpuMsPerReq":0.0733130089300287,"peakRssMB":545.9453125,"kbPerResponse":21.87109375,"throughputMBs":280.35,"failed":0}}},"next-optimized":{"coldStartMs":367.8158954999817,"idleRssMB":99.2890625,"html":{"home":5.5771484375,"products":96.90234375,"dashboard":169.5166015625,"api":21.5673828125},"serial":{"home":{"ttfbMs":0.4081659999937983,"totalMs":0.43383300000277814},"products":{"ttfbMs":0.6376250000030268,"totalMs":0.697915999990073},"dashboard":{"ttfbMs":0.9385420000035083,"totalMs":10.590417000013986},"api":{"ttfbMs":0.34487499999522697,"totalMs":0.3695830000069691}},"deployMB":44.307162284851074,"deployFiles":1523,"clientJsKB":559.96484375,"clientJsGzKB":172.466796875,"scripts":7,"routes":{"home":{"rps":11233.8,"avg":8.379999999999999,"p50":8,"p75":8,"p90":9.5,"p99":24.5,"max":89,"cpuCores":1.0300754731635586,"cpuMsPerReq":0.0918168719978804,"peakRssMB":400.1875,"kbPerResponse":5.970703125,"throughputMBs":65.50390625,"failed":0},"products":{"rps":3618.6,"avg":27.189999999999998,"p50":25.5,"p75":27.5,"p90":32.5,"p99":51.5,"max":1387,"cpuCores":1.0585194568617826,"cpuMsPerReq":0.2933725042623043,"peakRssMB":387.6171875,"kbPerResponse":97.3212890625,"throughputMBs":343.85625000000005,"failed":0},"dashboard":{"rps":93.825,"avg":951.8199999999999,"p50":812.5,"p75":1028,"p90":1247.5,"p99":6971,"max":9939,"cpuCores":1.6398860144783862,"cpuMsPerReq":18.120912186238023,"peakRssMB":753.40625,"kbPerResponse":169.88708598086623,"throughputMBs":15.568115234375,"failed":72},"api":{"rps":8909.45,"avg":10.77,"p50":10,"p75":10.5,"p90":13,"p99":29,"max":77,"cpuCores":1.0701153396328702,"cpuMsPerReq":0.12037279574036598,"peakRssMB":744.7578125,"kbPerResponse":21.9033203125,"throughputMBs":190.56015625,"failed":0}}},"tanstack-baseline":{"coldStartMs":146.5175629999867,"idleRssMB":66.890625,"html":{"home":2.083984375,"products":45.009765625,"dashboard":45.13671875,"api":21.5673828125},"serial":{"home":{"ttfbMs":0.43933299998752773,"totalMs":0.4651670000166632},"products":{"ttfbMs":15.215709000010975,"totalMs":15.305416999995941},"dashboard":{"ttfbMs":15.508750000008149,"totalMs":15.68712499999674},"api":{"ttfbMs":12.865208000002895,"totalMs":13.078499999974156}},"deployMB":1.361745834350586,"deployFiles":23,"clientJsKB":343.0888671875,"clientJsGzKB":110.1650390625,"scripts":2,"routes":{"home":{"rps":11096.349999999999,"avg":8.61,"p50":7,"p75":9.5,"p90":12.5,"p99":30,"max":122,"cpuCores":1.3427318091792988,"cpuMsPerReq":0.1223517430361675,"peakRssMB":344.8359375,"kbPerResponse":2.265625,"throughputMBs":24.550097656250003,"failed":0},"products":{"rps":1590.075,"avg":62.5,"p50":60.5,"p75":63,"p90":71.5,"p99":103,"max":189,"cpuCores":1.1002652477667043,"cpuMsPerReq":0.694350002846277,"peakRssMB":507.28125,"kbPerResponse":45.2451171875,"throughputMBs":70.255859375,"failed":0},"dashboard":{"rps":1587.3,"avg":62.55,"p50":60,"p75":63.5,"p90":71,"p99":100,"max":199,"cpuCores":1.0927616008910734,"cpuMsPerReq":0.6897844404635447,"peakRssMB":534.6484375,"kbPerResponse":45.3779296875,"throughputMBs":70.34101562976838,"failed":0},"api":{"rps":7233.9,"avg":13.325,"p50":13,"p75":14,"p90":15,"p99":27,"max":51,"cpuCores":0.6647716441300235,"cpuMsPerReq":0.09203316160305161,"peakRssMB":620.578125,"kbPerResponse":21.7373046875,"throughputMBs":153.5531250047684,"failed":0}}},"next-baseline":{"coldStartMs":339.2676250000077,"idleRssMB":99.5078125,"html":{"home":5.2421875,"products":100.5654296875,"dashboard":101.3037109375,"api":21.5673828125},"serial":{"home":{"ttfbMs":1.2386660000192933,"totalMs":1.2880000000004657},"products":{"ttfbMs":16.197999999974854,"totalMs":16.318290999974124},"dashboard":{"ttfbMs":15.900582999980543,"totalMs":16.007500000006985},"api":{"ttfbMs":13.928917000012007,"totalMs":14.251625000033528}},"deployMB":32.04639720916748,"deployFiles":1158,"clientJsKB":558.271484375,"clientJsGzKB":172.0703125,"scripts":7,"routes":{"home":{"rps":2763.8,"avg":35.795,"p50":34,"p75":36.5,"p90":42.5,"p99":55.5,"max":353,"cpuCores":1.2937976057509313,"cpuMsPerReq":0.47065583210089834,"peakRssMB":509.140625,"kbPerResponse":5.5888671875,"throughputMBs":15.08134765625,"failed":0},"products":{"rps":326.125,"avg":304.605,"p50":295,"p75":311.5,"p90":337.5,"p99":452,"max":2835,"cpuCores":1.4834594737859053,"cpuMsPerReq":4.5700356360422365,"peakRssMB":765.4609375,"kbPerResponse":100.9853515625,"throughputMBs":32.1609375,"failed":0},"dashboard":{"rps":329.8,"avg":300.41999999999996,"p50":293.5,"p75":306,"p90":317.5,"p99":461.5,"max":2878,"cpuCores":1.4864615093086342,"cpuMsPerReq":4.512754691646951,"peakRssMB":773.4921875,"kbPerResponse":101.7236328125,"throughputMBs":32.76171875476837,"failed":0},"api":{"rps":6952.6,"avg":13.905000000000001,"p50":13,"p75":14,"p90":17,"p99":29,"max":76,"cpuCores":1.0671406494867837,"cpuMsPerReq":0.1537632483964544,"peakRssMB":754.9609375,"kbPerResponse":21.82421875,"throughputMBs":148.16171874999998,"failed":0}}}},"method":["Cada alvo é um app pequeno com as mesmas quatro rotas lógicas, o mesmo CSS e o mesmo módulo de dados (\u003ccode>shared/data.ts\u003c/code>): 5.000 produtos, 200 por página, e um banco simulado que espera \u003cb>10 ms\u003c/b> por consulta.","Builds de produção, um processo Node para cada: \u003ccode>node .next/standalone/server.js\u003c/code> (Next.js) e \u003ccode>node .output/server/index.mjs\u003c/code> (TanStack Start no Nitro). Sem compressão no servidor do app (isso fica no proxy/CDN). Todo request leva o cookie \u003ccode>user=ana; cart=4\u003c/code>.","Carga: autocannon, 100 conexões, 5s de aquecimento descartados (caches quentes) e depois 20s medidos por rota; 2 rodada(s), ordem dos alvos alternada a cada rodada; os números são a média, os erros são somados.","CPU é o tempo de CPU da árvore de processos do servidor dividido pelas respostas bem-sucedidas; passar de 1 núcleo é possível porque o V8 roda GC e compilação em threads auxiliares. Memória é o RSS amostrado a cada 250 ms; as rotas rodam em sequência no mesmo processo.","Latência sem carga: 60 requests sequenciais por rota após 20 de aquecimento; tempo até o primeiro e até o último byte, mediana.","Ressalvas: o gerador de carga roda na mesma máquina que o servidor, então os números absolutos ficam abaixo dos de uma máquina dedicada e, acima de ~30 mil req/s, o autocannon (uma thread) vira o gargalo. Em produção, páginas estáticas e cacheáveis normalmente ficam numa CDN e nem chegam no Node. É um app sintético, não o seu."]};
-const L = DATA.lang;
-const T = {
-  en: {
-    title: 'TanStack Start vs Next.js — load test',
-    subtitle: (m) => `${m.targets} targets · ${m.routes} routes · production builds, one Node process each · ${m.connections} concurrent connections · ${m.duration}s per run after ${m.warmup}s warm-up · simulated DB latency ${m.db} ms`,
-    cores: 'cores', rounds: 'round(s), rotating order',
-    fastest: 'fastest', vsSlowest: (x, n) => `${x}× the slowest (${n})`, reqs: 'req/s',
-    rpsTitle: 'Throughput · requests per second (higher is better)', rpsSub: 'mean req/s at saturation · hover a bar for the ratio to the best',
-    p50Title: 'Median latency · p50 (lower is better)', p99Title: 'Tail latency · p99 (lower is better)', msLoad: 'milliseconds under load',
-    cpuTitle: 'CPU per request (lower is better)', cpuSub: 'CPU-milliseconds of server process time per successful response',
-    rssTitle: 'Peak memory under load (lower is better)', rssSub: 'RSS (MB) of the server process tree; routes run back to back in one process',
-    ttfbTitle: 'Time to first byte, unloaded (lower is better)', totalTitle: 'Full response, unloaded (lower is better)', serialSub: (n) => `one request at a time, median of ${n} · ms`,
-    footTitle: 'Footprint & payload (lower is better)', footSub: 'startup, idle memory, what you deploy and what the browser downloads',
-    cold: 'Cold start to first 200', idle: 'Idle memory after boot', deploy: 'Deploy output on disk', files: 'Files in deploy output', js: 'Client JS, dashboard', html: 'HTML, dashboard', uncompressed: 'uncompressed',
-    tableTitle: 'All numbers', tableSub: (n) => `mean of ${n} rounds · green = best of the selection · CPU cores = how much of the machine the server used at saturation`,
-    route: 'Route', target: 'Target', cpuCores: 'CPU cores', cpuMs: 'CPU-ms/req', peak: 'peak RSS MB', kbResp: 'KB/resp', errors: 'errors',
-    whatTitle: 'What each target does', methodTitle: 'How it was measured', ratio: (x) => `${x}× the best`, best: 'best',
-  },
-  pt: {
-    title: 'TanStack Start vs Next.js — teste de carga',
-    subtitle: (m) => `${m.targets} alvos · ${m.routes} rotas · builds de produção, um processo Node para cada · ${m.connections} conexões simultâneas · ${m.duration}s por execução após ${m.warmup}s de aquecimento · latência simulada do banco ${m.db} ms`,
-    cores: 'núcleos', rounds: 'rodada(s), ordem alternada',
-    fastest: 'mais rápido', vsSlowest: (x, n) => `${x}× o mais lento (${n})`, reqs: 'req/s',
-    rpsTitle: 'Throughput · requisições por segundo (maior é melhor)', rpsSub: 'média de req/s em saturação · passe o mouse numa barra para ver a razão para o melhor',
-    p50Title: 'Latência mediana · p50 (menor é melhor)', p99Title: 'Latência de cauda · p99 (menor é melhor)', msLoad: 'milissegundos sob carga',
-    cpuTitle: 'CPU por requisição (menor é melhor)', cpuSub: 'milissegundos de CPU do processo do servidor por resposta bem-sucedida',
-    rssTitle: 'Pico de memória sob carga (menor é melhor)', rssSub: 'RSS (MB) da árvore de processos do servidor; as rotas rodam em sequência no mesmo processo',
-    ttfbTitle: 'Primeiro byte sem carga (menor é melhor)', totalTitle: 'Resposta completa sem carga (menor é melhor)', serialSub: (n) => `um request por vez, mediana de ${n} · ms`,
-    footTitle: 'Footprint e payload (menor é melhor)', footSub: 'inicialização, memória ociosa, o que vai pro deploy e o que o navegador baixa',
-    cold: 'Cold start até o primeiro 200', idle: 'Memória ociosa após o boot', deploy: 'Saída de deploy em disco', files: 'Arquivos na saída de deploy', js: 'JS no cliente, dashboard', html: 'HTML, dashboard', uncompressed: 'sem compressão',
-    tableTitle: 'Todos os números', tableSub: (n) => `média de ${n} rodadas · verde = melhor da seleção · núcleos de CPU = quanto da máquina o servidor usou em saturação`,
-    route: 'Rota', target: 'Alvo', cpuCores: 'núcleos CPU', cpuMs: 'CPU-ms/req', peak: 'pico RSS MB', kbResp: 'KB/resp', errors: 'erros',
-    whatTitle: 'O que cada alvo faz', methodTitle: 'Como foi medido', ratio: (x) => `${x}× o melhor`, best: 'melhor',
-  },
-}[L];
-
-const dark = matchMedia('(prefers-color-scheme: dark)').matches;
-const TG = DATA.targets.map((t) => ({ ...t, c: dark ? t.colorDark : t.color }));
-const R = DATA.routes;
-const A = DATA.agg;
-const loc = L === 'pt' ? 'pt-BR' : 'en-US';
-const fmt = (v, d = 0) => (v == null || Number.isNaN(v) ? '—' : Number(v).toLocaleString(loc, { maximumFractionDigits: d, minimumFractionDigits: d }));
-const $ = (id) => document.getElementById(id);
-const tt = $('tt');
-const showTT = (e, html) => { tt.innerHTML = html; tt.style.display = 'block'; moveTT(e); };
-function moveTT(e) {
-  const r = tt.getBoundingClientRect();
-  let x = e.clientX + 14, y = e.clientY + 14;
-  if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 14;
-  if (y + r.height > innerHeight - 8) y = e.clientY - r.height - 14;
-  tt.style.left = x + 'px'; tt.style.top = y + 'px';
-}
-const hideTT = () => (tt.style.display = 'none');
-const dig = (v) => (v >= 10 ? 0 : v >= 1 ? 1 : 2);
-
-/* Grouped horizontal bars. groups: [{label, note, values: {targetId: number}, unit, digits, better}] */
-function bars(el, groups, opts = {}) {
-  const W = el.clientWidth || 600;
-  const n = TG.length, barH = n > 2 ? 15 : 18, gap = 2, groupGap = 16;
-  const labelW = opts.labelW ?? Math.min(190, W * 0.3), valW = 86;
-  const plotW = Math.max(40, W - labelW - valW);
-  const H = groups.length * (n * barH + (n - 1) * gap) + (groups.length - 1) * groupGap + 6;
-  let s = `<svg width="${W}" height="${H}" role="img">`;
-  const hits = [];
-  let y = 3;
-  for (const g of groups) {
-    const vals = TG.map((t) => g.values[t.id]).filter((v) => v != null);
-    const max = Math.max(...vals) || 1;
-    const best = g.better === 'high' ? Math.max(...vals) : Math.min(...vals);
-    const gh = n * barH + (n - 1) * gap;
-    s += `<text class="cat" x="0" y="${y + gh / 2 + (g.note && !opts.compact ? -2 : 4)}">${opts.compact ? g.tiny : g.label}</text>`;
-    if (g.note && !opts.compact) s += `<text x="0" y="${y + gh / 2 + 12}">${g.note}</text>`;
-    TG.forEach((t, i) => {
-      const v = g.values[t.id];
-      const by = y + i * (barH + gap);
-      if (v == null) return;
-      const w = Math.max(2, (v / max) * plotW), r = Math.min(4, w / 2), x0 = labelW;
-      s += `<path fill="${t.c}" d="M${x0},${by} H${x0 + w - r} Q${x0 + w},${by} ${x0 + w},${by + r} V${by + barH - r} Q${x0 + w},${by + barH} ${x0 + w - r},${by + barH} H${x0} Z"/>`;
-      s += `<text class="lbl" x="${x0 + w + 6}" y="${by + barH / 2 + 4}">${fmt(v, g.digits ?? dig(v))}${g.unit ? ' ' + g.unit : ''}</text>`;
-      const ratio = g.better === 'high' ? best / v : v / best;
-      hits.push({ y: by, h: barH, html: `<b>${g.label}</b><div class="row"><span><i class="sw" style="background:${t.c}"></i> ${t.label}</span><span>${fmt(v, g.digits ?? dig(v))} ${g.unit ?? ''}</span></div><div class="row" style="color:var(--muted)"><span></span><span>${Math.abs(ratio - 1) < 1e-9 ? T.best : T.ratio(fmt(ratio, 1))}</span></div>` });
-    });
-    y += gh + groupGap;
-  }
-  el.innerHTML = s + '</svg>';
-  const svg = el.firstChild;
-  for (const h of hits) {
-    const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-    r.setAttribute('x', 0); r.setAttribute('y', h.y - 1); r.setAttribute('width', W); r.setAttribute('height', h.h + 2); r.setAttribute('fill', 'transparent');
-    r.addEventListener('mouseenter', (e) => showTT(e, h.html)); r.addEventListener('mousemove', moveTT); r.addEventListener('mouseleave', hideTT);
-    svg.appendChild(r);
-  }
-}
-
-const routeGroups = (get, unit, better, digits) => R.map((r) => ({ label: r.label, tiny: r.tiny, note: r.note, unit, better, digits, values: Object.fromEntries(TG.map((t) => [t.id, get(A[t.id], r.id)])) }));
-
-function render() {
-  const m = DATA.meta;
-  document.documentElement.lang = L === 'pt' ? 'pt-BR' : 'en';
-  $('title').textContent = T.title;
-  $('subtitle').textContent = T.subtitle({ targets: TG.length, routes: R.length, connections: m.connections, duration: m.duration, warmup: m.warmup, db: m.dbLatency });
-  const chips = [`${m.cpu} · ${m.cores} ${T.cores} · ${fmt(m.memGB)} GB`, `${m.platform}`, `Node ${m.node}`, ...[...new Set(TG.map((t) => t.versionLabel))], `React ${m.react}`, `autocannon · ${m.rounds} ${T.rounds}`];
-  $('chips').innerHTML = chips.map((c) => `<span class="chip">${c}</span>`).join('');
-  $('legend').innerHTML = TG.map((t) => `<span><i class="sw" style="background:${t.c}"></i>${t.label}</span>`).join('');
-  document.querySelectorAll('[data-t]').forEach((el) => { const v = T[el.dataset.t]; el.textContent = typeof v === 'function' ? v(m.serial) : v; });
-
-  $('tiles').innerHTML = R.map((r) => {
-    const rows = TG.map((t) => ({ t, v: A[t.id].routes[r.id]?.rps })).filter((x) => x.v != null).sort((a, b) => b.v - a.v);
-    const top = rows[0], low = rows[rows.length - 1];
-    return `<div class="tile"><div class="k">${r.label} · ${T.fastest}</div><div class="v">${fmt(top.v)} <span style="font-size:13px;font-weight:500;color:var(--muted)">${T.reqs}</span></div><div class="s"><i class="sw" style="background:${top.t.c}"></i>${top.t.label}</div><div class="s">${T.vsSlowest(fmt(top.v / low.v, 1), low.t.label)}</div></div>`;
-  }).join('');
-
-  const compact = { compact: true, labelW: 78 };
-  bars($('rps'), routeGroups((a, r) => a.routes[r]?.rps, 'req/s', 'high', 0));
-  bars($('p50'), routeGroups((a, r) => a.routes[r]?.p50, 'ms', 'low'), compact);
-  bars($('p99'), routeGroups((a, r) => a.routes[r]?.p99, 'ms', 'low'), compact);
-  bars($('cpu'), routeGroups((a, r) => a.routes[r]?.cpuMsPerReq, 'ms', 'low', 3), compact);
-  bars($('rss'), routeGroups((a, r) => a.routes[r]?.peakRssMB, 'MB', 'low', 0), compact);
-  if (m.serial > 0) {
-    bars($('ttfb'), routeGroups((a, r) => a.serial?.[r]?.ttfbMs, 'ms', 'low', 2), compact);
-    bars($('total'), routeGroups((a, r) => a.serial?.[r]?.totalMs, 'ms', 'low', 2), compact);
-  } else $('serialRow').style.display = 'none';
-
-  const fg = (label, get, unit, digits, note) => ({ label, note, unit, digits, better: 'low', values: Object.fromEntries(TG.map((t) => [t.id, get(A[t.id])])) });
-  const foot = [
-    fg(T.cold, (a) => a.coldStartMs, 'ms', 0),
-    fg(T.idle, (a) => a.idleRssMB, 'MB', 0),
-    fg(T.deploy, (a) => a.deployMB, 'MB', 1),
-    fg(T.files, (a) => a.deployFiles, '', 0),
-  ];
-  if (R.some((r) => r.id === 'dashboard')) {
-    foot.push(fg(T.js, (a) => a.clientJsGzKB, 'KB gz', 0));
-    foot.push(fg(T.html, (a) => a.html?.dashboard, 'KB', 0, T.uncompressed));
-  }
-  bars($('foot'), foot, { labelW: 210 });
-
-  $('tableSub').textContent = T.tableSub(m.rounds);
-  const cols = [
-    ['rps', 'req/s', 0, 'high'], ['avg', 'avg ms', 1, 'low'], ['p50', 'p50 ms', 0, 'low'], ['p90', 'p90 ms', 0, 'low'], ['p99', 'p99 ms', 0, 'low'], ['max', 'max ms', 0, 'low'],
-    ['cpuCores', T.cpuCores, 2, null], ['cpuMsPerReq', T.cpuMs, 3, 'low'], ['peakRssMB', T.peak, 0, 'low'], ['kbPerResponse', T.kbResp, 1, null], ['failed', T.errors, 0, 'zero'],
-  ];
-  let h = `<table><thead><tr><th>${T.route}</th><th>${T.target}</th>${cols.map((c) => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>`;
-  for (const r of R) {
-    TG.forEach((t, i) => {
-      const row = A[t.id].routes[r.id];
-      if (!row) return;
-      h += `<tr><td>${i === 0 ? r.label : ''}</td><td><i class="sw" style="background:${t.c}"></i> ${t.label}</td>`;
-      for (const [k, , d, b] of cols) {
-        const v = row[k];
-        const all = TG.map((x) => A[x.id].routes[r.id]?.[k]).filter((x) => x != null);
-        let cls = '';
-        if (b === 'high' && v === Math.max(...all)) cls = 'best';
-        if (b === 'low' && v === Math.min(...all)) cls = 'best';
-        if (b === 'zero' && v > 0) cls = 'bad';
-        h += `<td class="${cls}">${fmt(v, d)}</td>`;
-      }
-      h += '</tr>';
-    });
-  }
-  $('table').innerHTML = h + '</tbody></table>';
-
-  $('what').innerHTML = TG.map((t) => `<div><div style="display:flex;align-items:center;gap:6px;font-weight:600"><i class="sw" style="background:${t.c}"></i>${t.label}</div><ul class="notes">${t.notes.map((x) => `<li>${x}</li>`).join('')}</ul></div>`).join('');
-  $('method').innerHTML = DATA.method.map((x) => `<li>${x}</li>`).join('');
-}
-render();
-let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 120); });
-</script>
+<main>
+  <header>
+    <div class="top"><span>Teste de carga</span><time datetime="2026-12-11">11 de dez. de 2026</time></div>
+    <h1>TanStack Start <i>vs</i> Next.js</h1>
+    <div class="metadata">
+      <span>Apple M4</span><span>100 conexões</span>
+      <span>20 s por rota</span><span>2 rodadas</span>
+      <span class="wide">10 ms por consulta</span>
+    </div>
+    <p class="lead"><strong>O TanStack liderou em req/s nas 4 rotas.</strong> No dashboard, ambos tiveram maior vazão sem cache.</p>
+  </header>
+  <section>
+  <table aria-label="Página inicial">
+    <colgroup><col class="variant"><col class="framework"><col class="rate"><col class="p50"><col class="p99"><col class="cpu"><col class="rss"></colgroup>
+    <thead><tr>
+      <th colspan="2">Página inicial</th>
+      <th scope="col">req/s ↑</th>
+      <th scope="col">p50 <small>ms</small></th>
+      <th scope="col">p99 <small>ms</small></th>
+      <th scope="col">CPU <small>ms/req</small></th>
+      <th scope="col">RSS <small>MB</small></th>
+    </tr></thead>
+    <tbody>
+<tr class="tanstack best">
+        <th rowspan="2" scope="rowgroup">Otimizado</th>
+        <th scope="row">TanStack<span class="mobile">Otimizado</span></th>
+        <td><div class="measure"><div class="track" aria-hidden="true"><span style="--val:100.000%"></span></div><span class="number">34.201</span></div></td>
+        <td class="hit">2</td><td class="hit">18</td><td class="hit">0,057</td><td class="hit">195</td>
+      </tr>
+<tr class="next">
+        <th scope="row">Next.js<span class="mobile">Otimizado</span></th>
+        <td><div class="measure"><div class="track" aria-hidden="true"><span style="--val:32.846%"></span></div><span class="number">11.234</span></div></td>
+        <td>8</td><td>25</td><td>0,092</td><td>400</td>
+      </tr>
+</tbody>
+<tbody>
+<tr class="tanstack">
+        <th rowspan="2" scope="rowgroup">Sem cache</th>
+        <th scope="row">TanStack<span class="mobile">Sem cache</span></th>
+        <td><div class="measure"><div class="track" aria-hidden="true"><span style="--val:32.445%"></span></div><span class="number">11.096</span></div></td>
+        <td>7</td><td>30</td><td>0,122</td><td>345</td>
+      </tr>
+<tr class="next">
+        <th scope="row">Next.js<span class="mobile">Sem cache</span></th>
+        <td><div class="measure"><div class="track" aria-hidden="true"><span style="--val:8.081%"></span></div><span class="number">2.764</span></div></td>
+        <td>34</td><td>56</td><td>0,471</td><td>509</td>
+      </tr>
+</tbody>
+  </table>
+</section>
+<section>
+  <table aria-label="Catálogo de produtos">
+    <colgroup><col class="variant"><col class="framework"><col class="rate"><col class="p50"><col class="p99"><col class="cpu"><col class="rss"></colgroup>
+    <thead><tr>
+      <th colspan="2">Catálogo</th>
+      <th scope="col">req/s ↑</th>
+      <th scope="col">p50 <small>ms</small></th>
+      <th scope="col">p99 <small>ms</small></th>
+      <th scope="col">CPU <small>ms/req</small></th>
+      <th scope="col">RSS <small>MB</small></th>
+    </tr></thead>
+    <tbody>
+<tr class="tanstack best">
+        <th rowspan="2" scope="rowgroup">Otimizado</th>
+        <th scope="row">TanStack<span class="mobile">Otimizado</span></th>
+        <td><div class="measure"><div class="track" aria-hidden="true"><span style="--val:100.000%"></span></div><span class="number">24.737</span></div></td>
+        <td class="hit">3</td><td class="hit">21</td><td class="hit">0,081</td><td class="hit">290</td>
+      </tr>
+<tr class="next">
+        <th scope="row">Next.js<span class="mobile">Otimizado</span></th>
+        <td><div class="measure"><div class="track" aria-hidden="true"><span style="--val:14.628%"></span></div><span class="number">3.619</span></div></td>
+        <td>26</td><td>52</td><td>0,293</td><td>388</td>
+      </tr>
+</tbody>
+<tbody>
+<tr class="tanstack">
+        <th rowspan="2" scope="rowgroup">Sem cache</th>
+        <th scope="row">TanStack<span class="mobile">Sem cache</span></th>
+        <td><div class="measure"><div class="track" aria-hidden="true"><span style="--val:6.428%"></span></div><span class="number">1.590</span></div></td>
+        <td>61</td><td>103</td><td>0,694</td><td>507</td>
+      </tr>
+<tr class="next">
+        <th scope="row">Next.js<span class="mobile">Sem cache</span></th>
+        <td><div class="measure"><div class="track" aria-hidden="true"><span style="--val:1.318%"></span></div><span class="number">326</span></div></td>
+        <td>295</td><td>452</td><td>4,570</td><td>765</td>
+      </tr>
+</tbody>
+  </table>
+</section>
+<section>
+  <table aria-label="Dashboard personalizado">
+    <colgroup><col class="variant"><col class="framework"><col class="rate"><col class="p50"><col class="p99"><col class="cpu"><col class="rss"></colgroup>
+    <thead><tr>
+      <th colspan="2">Dashboard</th>
+      <th scope="col">req/s ↑</th>
+      <th scope="col">p50 <small>ms</small></th>
+      <th scope="col">p99 <small>ms</small></th>
+      <th scope="col">CPU <small>ms/req</small></th>
+      <th scope="col">RSS <small>MB</small></th>
+    </tr></thead>
+    <tbody>
+<tr class="tanstack">
+        <th rowspan="2" scope="rowgroup">Otimizado</th>
+        <th scope="row">TanStack<span class="mobile">Otimizado</span></th>
+        <td><div class="measure"><div class="track" aria-hidden="true"><span style="--val:90.878%"></span></div><span class="number">1.443</span></div></td>
+        <td>66</td><td>116</td><td>0,786</td><td>575</td>
+      </tr>
+<tr class="next">
+        <th scope="row">Next.js<span class="mobile">Otimizado</span></th>
+        <td><div class="measure"><div class="track" aria-hidden="true"><span style="--val:5.911%"></span></div><span class="number">94</span></div></td>
+        <td>813</td><td>6.971</td><td>18,121</td><td>753</td>
+      </tr>
+</tbody>
+<tbody>
+<tr class="tanstack best">
+        <th rowspan="2" scope="rowgroup">Sem cache</th>
+        <th scope="row">TanStack<span class="mobile">Sem cache</span></th>
+        <td><div class="measure"><div class="track" aria-hidden="true"><span style="--val:100.000%"></span></div><span class="number">1.587</span></div></td>
+        <td class="hit">60</td><td class="hit">100</td><td class="hit">0,690</td><td class="hit">535</td>
+      </tr>
+<tr class="next">
+        <th scope="row">Next.js<span class="mobile">Sem cache</span></th>
+        <td><div class="measure"><div class="track" aria-hidden="true"><span style="--val:20.777%"></span></div><span class="number">330</span></div></td>
+        <td>294</td><td>462</td><td>4,513</td><td>773</td>
+      </tr>
+</tbody>
+  </table>
+  <p class="note"><b>36 timeouts</b> no Next.js otimizado.</p>
+</section>
+<section>
+  <table aria-label="API JSON">
+    <colgroup><col class="variant"><col class="framework"><col class="rate"><col class="p50"><col class="p99"><col class="cpu"><col class="rss"></colgroup>
+    <thead><tr>
+      <th colspan="2">API JSON</th>
+      <th scope="col">req/s ↑</th>
+      <th scope="col">p50 <small>ms</small></th>
+      <th scope="col">p99 <small>ms</small></th>
+      <th scope="col">CPU <small>ms/req</small></th>
+      <th scope="col">RSS <small>MB</small></th>
+    </tr></thead>
+    <tbody>
+<tr class="tanstack best">
+        <th rowspan="2" scope="rowgroup">Otimizado</th>
+        <th scope="row">TanStack<span class="mobile">Otimizado</span></th>
+        <td><div class="measure"><div class="track" aria-hidden="true"><span style="--val:100.000%"></span></div><span class="number">13.125</span></div></td>
+        <td class="hit">6</td><td class="hit">22</td><td class="hit">0,073</td><td class="hit">546</td>
+      </tr>
+<tr class="next">
+        <th scope="row">Next.js<span class="mobile">Otimizado</span></th>
+        <td><div class="measure"><div class="track" aria-hidden="true"><span style="--val:67.879%"></span></div><span class="number">8.909</span></div></td>
+        <td>10</td><td>29</td><td>0,120</td><td>745</td>
+      </tr>
+</tbody>
+<tbody>
+<tr class="tanstack">
+        <th rowspan="2" scope="rowgroup">Sem cache</th>
+        <th scope="row">TanStack<span class="mobile">Sem cache</span></th>
+        <td><div class="measure"><div class="track" aria-hidden="true"><span style="--val:55.114%"></span></div><span class="number">7.234</span></div></td>
+        <td>13</td><td>27</td><td>0,092</td><td>621</td>
+      </tr>
+<tr class="next">
+        <th scope="row">Next.js<span class="mobile">Sem cache</span></th>
+        <td><div class="measure"><div class="track" aria-hidden="true"><span style="--val:52.970%"></span></div><span class="number">6.953</span></div></td>
+        <td>13</td><td>29</td><td>0,154</td><td>755</td>
+      </tr>
+</tbody>
+  </table>
+</section>
+  <footer class="foot">
+    <p>As barras comparam req/s dentro de cada rota. O <b>negrito</b> indica o melhor valor de cada coluna. RSS é o pico de memória.</p>
+    <p>TanStack Start 1.170.1 · Next.js 16.5.1 · Node.js 25.6.1 · 5 s de aquecimento</p>
+  </footer>
+</main>
 </body>
 </html>

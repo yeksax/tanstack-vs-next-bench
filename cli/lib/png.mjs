@@ -74,7 +74,7 @@ export async function renderPng(htmlPath, pngPath, { width = 1064, scale = 2 } =
     await send('Page.navigate', { url: pathToFileURL(htmlPath).href }, sessionId)
     await loaded
     await sleep(400)
-    const height = async () => (await send('Runtime.evaluate', { expression: 'Math.ceil(document.documentElement.scrollHeight)', returnByValue: true }, sessionId)).result.value
+    const height = async () => (await send('Runtime.evaluate', { expression: 'Math.ceil(document.body.getBoundingClientRect().height)', returnByValue: true }, sessionId)).result.value
     let h = await height()
     await send('Emulation.setDeviceMetricsOverride', { width, height: h, deviceScaleFactor: scale, mobile: false }, sessionId)
     await sleep(400)
