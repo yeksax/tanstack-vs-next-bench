@@ -11,17 +11,28 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 export function findChrome() {
   if (process.env.CHROME_PATH && existsSync(process.env.CHROME_PATH)) return process.env.CHROME_PATH
-  const mac = [
-    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    '/Applications/Chromium.app/Contents/MacOS/Chromium',
-    '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
-    '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser',
-  ]
-  for (const p of mac) if (existsSync(p)) return p
-  for (const bin of ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'microsoft-edge']) {
+  if (process.platform === 'win32') {
+    const locations = [process.env.ProgramFiles, process.env['ProgramFiles(x86)'], process.env.ProgramW6432, process.env.LOCALAPPDATA]
+    for (const file of ['Google/Chrome/Application/chrome.exe', 'Microsoft/Edge/Application/msedge.exe', 'BraveSoftware/Brave-Browser/Application/brave.exe', 'Chromium/Application/chrome.exe']) {
+      for (const root of locations) {
+        if (root && existsSync(join(root, file))) return join(root, file)
+      }
+    }
+  } else if (process.platform === 'darwin') {
+    for (const name of ['Google Chrome', 'Chromium', 'Microsoft Edge', 'Brave Browser']) {
+      const path = `/Applications/${name}.app/Contents/MacOS/${name}`
+      if (existsSync(path)) return path
+    }
+  }
+  const windows = process.platform === 'win32'
+  const binaries = windows
+    ? ['chrome.exe', 'msedge.exe', 'brave.exe', 'chromium.exe']
+    : ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'microsoft-edge', 'brave-browser']
+  for (const bin of binaries) {
     try {
-      const p = execFileSync('which', [bin]).toString().trim()
-      if (p) return p
+      const output = execFileSync(windows ? 'where.exe' : 'which', [bin], { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] })
+      const path = output.toString().split(/\r?\n/)[0].trim()
+      if (path) return path
     } catch {}
   }
   return null
@@ -29,13 +40,14 @@ export function findChrome() {
 
 export async function renderPng(htmlPath, pngPath, { width = 1064, scale = 2 } = {}) {
   const chrome = findChrome()
-  if (!chrome) return { skipped: 'nenhum Chrome/Chromium encontrado (defina CHROME_PATH)' }
+  if (!chrome) return { skipped: 'nenhum navegador compatível encontrado (defina CHROME_PATH)' }
   if (typeof WebSocket === 'undefined') return { skipped: 'precisa do Node 22+ (WebSocket global)' }
   const userDir = mkdtempSync(join(tmpdir(), 'bench-chrome-'))
-  const proc = spawn(chrome, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check', `--user-data-dir=${userDir}`, '--remote-debugging-port=0', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] })
+  const proc = spawn(chrome, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check', `--user-data-dir=${userDir}`, '--remote-debugging-port=0', 'about:blank'], { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] })
   try {
     const wsUrl = await new Promise((res, rej) => {
       let buf = ''
+      proc.once('error', (err) => { clearTimeout(timer); rej(err) })
       const timer = setTimeout(() => rej(new Error('o Chrome não iniciou')), 20000)
       proc.stderr.on('data', (d) => {
         buf += d
@@ -81,11 +93,13 @@ export async function renderPng(htmlPath, pngPath, { width = 1064, scale = 2 } =
     h = await height()
     const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width, height: h, scale: 1 } }, sessionId)
     writeFileSync(pngPath, Buffer.from(shot.data, 'base64'))
+    ws.send(JSON.stringify({ id: ++seq, method: 'Browser.close' }))
     ws.close()
     return { width: width * scale, height: h * scale }
   } finally {
-    proc.kill()
-    await sleep(300)
-    rmSync(userDir, { recursive: true, force: true })
+    // Aguarda o navegador liberar o perfil temporário antes de apagá-lo no Windows.
+    for (let i = 0; proc.pid && proc.exitCode === null && proc.signalCode === null && i < 30; i++) await sleep(100)
+    if (proc.exitCode === null && proc.signalCode === null) proc.kill()
+    rmSync(userDir, { recursive: true, force: true, maxRetries: 6, retryDelay: 150 })
   }
 }

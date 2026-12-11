@@ -1,7 +1,6 @@
 // Teste de carga (autocannon), latência sem carga e medição de payload.
 import autocannon from 'autocannon'
 import { gzipSync } from 'node:zlib'
-import { sample } from './proc.mjs'
 import { COOKIE } from '../targets.mjs'
 
 const headers = { cookie: COOKIE }
@@ -14,21 +13,36 @@ function cannon(url, { duration, connections, timeout }) {
 }
 
 /** Aquece e depois mede uma rota sob carga, amostrando CPU e memória do servidor. */
-export async function loadTest(base, path, pid, opts) {
+export async function loadTest(base, path, sample, opts) {
   const url = base + path
   if (opts.warmup > 0) await cannon(url, { ...opts, duration: opts.warmup })
-  const before = sample(pid)
+  const before = await sample()
   let peak = before?.rssMB ?? 0
   const rss = []
+  let pending, sampleError
   const timer = setInterval(() => {
-    const s = sample(pid)
-    if (s) { peak = Math.max(peak, s.rssMB); rss.push(s.rssMB) }
+    // Nunca enfileira coletas se o sistema demorar mais de 250 ms para responder.
+    if (pending || sampleError) return
+    pending = sample()
+      .then((s) => {
+        if (!s) return
+        peak = Math.max(peak, s.rssMB)
+        rss.push(s.rssMB)
+      })
+      .catch((error) => { sampleError = error })
+      .finally(() => { pending = null })
   }, 250)
   const t0 = performance.now()
-  const r = await cannon(url, opts)
-  const wall = (performance.now() - t0) / 1000
-  clearInterval(timer)
-  const after = sample(pid)
+  let r, wall
+  try {
+    r = await cannon(url, opts)
+    wall = (performance.now() - t0) / 1000
+  } finally {
+    clearInterval(timer)
+    await pending
+  }
+  if (sampleError) throw sampleError
+  const after = await sample()
   const cpuSec = after && before ? after.cpuSec - before.cpuSec : 0
   const ok = r['2xx']
   return {

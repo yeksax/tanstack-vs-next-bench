@@ -4,7 +4,7 @@ Meça quantas requisições por segundo cada framework atende e compare latênci
 
 ## Instalação e primeira execução
 
-Use **macOS ou Linux** com **Git**, **Node.js 22.12 ou superior** e **pnpm 10**.
+Use **Windows, macOS ou Linux** com **Git**, **Node.js 22.12 ou superior** e **pnpm 10**.
 
 Comece com um teste rápido do dashboard personalizado nas versões otimizadas do TanStack Start e do Next.js.
 
@@ -14,6 +14,8 @@ cd tanstack-vs-next-bench
 pnpm install
 pnpm bench -t to,no -r dashboard -c 10 -d 5 -n 1
 ```
+
+No **Windows**, use o PowerShell ou o Prompt de Comando. Se o PowerShell bloquear `pnpm.ps1`, use `pnpm.cmd install` e `pnpm.cmd bench` com as mesmas opções. A coleta de CPU e memória usa o Windows PowerShell e o acesso local a `Win32_Process` via CIM. Você pode rodar tudo sem WSL.
 
 Na primeira execução, o CLI instala e compila os dois apps. Depois, testa um servidor por vez com 10 conexões simultâneas, 5 segundos de aquecimento e 5 segundos de medição.
 
@@ -77,7 +79,7 @@ O HTML e o PNG mostram req/s, p50, p99, CPU por resposta e pico de memória. O [
 | [`results.json`](results/example/results.json) | Conferir os dados de cada rodada, as versões e a configuração da máquina |
 | `logs/<alvo>.log` | Investigar falhas de cada servidor |
 
-Só a exportação em PNG exige Chrome, Chromium, Edge ou Brave. Se o CLI não encontrar o navegador, defina `CHROME_PATH` com o caminho do executável. Para pular essa etapa, use `--no-png`.
+Só a exportação em PNG exige Chrome, Chromium, Edge ou Brave. No Windows, o CLI procura também o Edge instalado com o sistema. Se o CLI não encontrar o navegador, defina `CHROME_PATH` com o caminho do executável. Para pular essa etapa, use `--no-png`.
 
 </details>
 
@@ -166,6 +168,10 @@ O primeiro comando salva uma rodada em `results/catalogo/`. O segundo substitui 
 pnpm bench -t to,no -r products -n 1 -o results/catalogo
 pnpm bench report results/catalogo --lang en
 ```
+
+### Executar no Windows pelo GitHub
+
+Em [Benchmark no Windows](https://github.com/yeksax/tanstack-vs-next-bench/actions/workflows/benchmark-windows.yml), use **Run workflow** para executar o dashboard das quatro versões no Windows. A execução é manual. O GitHub guarda os relatórios e o JSON por três dias. A máquina é compartilhada, então use esses resultados para verificar o funcionamento do CLI e compare o desempenho localmente.
 
 ## Metodologia
 

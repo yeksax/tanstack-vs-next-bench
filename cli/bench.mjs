@@ -107,7 +107,7 @@ function machine() {
   const cpu = cpus()[0]?.model?.trim() ?? 'unknown CPU'
   let react = '?'
   try { react = JSON.parse(readFileSync(join(ROOT, 'apps/tanstack-baseline/node_modules/react/package.json'), 'utf8')).version } catch {}
-  let os = `${platform()} ${release()}`
+  let os = `${platform() === 'win32' ? 'Windows' : platform()} ${release()}`
   if (platform() === 'darwin') try { os = `macOS ${execFileSync('sw_vers', ['-productVersion']).toString().trim()}` } catch {}
   return { cpu, cores: cpus().length, memGB: totalmem() / 1024 ** 3, node: process.version, platform: os, react }
 }
@@ -210,7 +210,7 @@ async function main() {
         }
         const run = { round, target: id, coldStartMs: srv.coldStartMs, idleRssMB: srv.idleRssMB, routes: {} }
         for (const r of routes) {
-          const res = await loadTest(srv.base, t.routes[r], srv.child.pid, loadOpts)
+          const res = await loadTest(srv.base, t.routes[r], srv.sample, loadOpts)
           run.routes[r] = res
           const fail = failureCount(res)
           log(`   ${r.padEnd(10)} ${res.rps.toFixed(0).padStart(7)} req/s   p50 ${String(res.latency.p50).padStart(5)} ms   p99 ${String(res.latency.p99).padStart(6)} ms   ${res.cpuMsPerReq.toFixed(3)} CPU-ms/req   pico ${res.peakRssMB.toFixed(0)} MB${fail ? `   ⚠ ${fail} falharam` : ''}`)

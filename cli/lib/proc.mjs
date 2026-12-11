@@ -1,6 +1,7 @@
 // Amostragem de processo (tempo de CPU + RSS) de um servidor e de todos os processos filhos.
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
 import { readFileSync } from 'node:fs'
+import { createInterface } from 'node:readline'
 
 const LINUX = process.platform === 'linux'
 const CLK_TCK = 100
@@ -28,7 +29,7 @@ function psTime(t) {
 }
 
 /** { rssMB, cpuSec } somados na árvore de processos, ou null se o processo não existe mais. */
-export function sample(rootPid) {
+function sampleUnix(rootPid) {
   try {
     const pids = tree(rootPid)
     let rssKB = 0, cpu = 0
@@ -53,5 +54,39 @@ export function sample(rootPid) {
     return { rssMB: rssKB / 1024, cpuSec: cpu }
   } catch {
     return null
+  }
+}
+
+// O coletor é separado do servidor para que a própria coleta não entre no consumo medido.
+export function createSampler(server) {
+  if (process.platform !== 'win32') return async () => sampleUnix(server.pid)
+
+  const script = readFileSync(new URL('./windows-sample.ps1', import.meta.url), 'utf8')
+  const monitor = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], {
+    windowsHide: true,
+  })
+  const lines = createInterface({ input: monitor.stdout, crlfDelay: Infinity })[Symbol.asyncIterator]()
+  let reason = ''
+  monitor.stderr.on('data', (data) => { reason += data })
+  monitor.on('error', (error) => { reason = error.message })
+  monitor.stdin.on('error', (error) => { reason ||= error.message })
+  server.once('exit', () => monitor.kill())
+
+  return async () => {
+    const timer = setTimeout(() => {
+      reason = 'o PowerShell não respondeu em 10 s'
+      monitor.kill()
+    }, 10_000)
+    try {
+      if (monitor.stdin.writable) monitor.stdin.write(`${server.pid}\n`)
+      const { value } = await lines.next()
+      const [bytes, ticks] = (value ?? '').split(' ').map(Number)
+      if (!Number.isFinite(bytes) || !Number.isFinite(ticks)) {
+        throw new Error(`Falha ao medir CPU e memória no Windows. ${reason || 'Verifique o acesso a Win32_Process.'}`)
+      }
+      return { rssMB: bytes / 1024 / 1024, cpuSec: ticks / 10_000_000 }
+    } finally {
+      clearTimeout(timer)
+    }
   }
 }
