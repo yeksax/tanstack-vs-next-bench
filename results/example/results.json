@@ -1,0 +1,933 @@
+{
+  "meta": {
+    "date": "2026-12-11T20:58:12.904Z",
+    "cpu": "Apple M4",
+    "cores": 10,
+    "memGB": 24,
+    "node": "v25.6.1",
+    "platform": "macOS 27.0",
+    "react": "19.3.1",
+    "duration": 20,
+    "warmup": 5,
+    "connections": 100,
+    "rounds": 2,
+    "timeout": 10,
+    "serial": 60,
+    "dbLatency": 10,
+    "targets": [
+      "tanstack-optimized",
+      "next-optimized",
+      "tanstack-baseline",
+      "next-baseline"
+    ],
+    "routes": [
+      "home",
+      "products",
+      "dashboard",
+      "api"
+    ],
+    "lang": "pt"
+  },
+  "versions": {
+    "tanstack-optimized": "1.170.1",
+    "next-optimized": "16.5.1",
+    "tanstack-baseline": "1.170.1",
+    "next-baseline": "16.5.1"
+  },
+  "static": {
+    "tanstack-optimized": {
+      "html": {
+        "home": 2.08984375,
+        "products": 45.10546875,
+        "dashboard": 45.236328125,
+        "api": 21.5673828125
+      },
+      "serial": {
+        "home": {
+          "ttfbMs": 0.21012499999983447,
+          "totalMs": 0.23908299999993687
+        },
+        "products": {
+          "ttfbMs": 0.21816600000011022,
+          "totalMs": 0.24891700000011951
+        },
+        "dashboard": {
+          "ttfbMs": 1.0752500000000964,
+          "totalMs": 1.1080830000000788
+        },
+        "api": {
+          "ttfbMs": 0.1955840000000535,
+          "totalMs": 0.2169579999999769
+        }
+      },
+      "deployMB": 2.5191707611083984,
+      "deployFiles": 53,
+      "clientJsKB": 342.767578125,
+      "clientJsGzKB": 110.06640625,
+      "scripts": 3
+    },
+    "next-optimized": {
+      "html": {
+        "home": 5.5771484375,
+        "products": 96.90234375,
+        "dashboard": 169.5166015625,
+        "api": 21.5673828125
+      },
+      "serial": {
+        "home": {
+          "ttfbMs": 0.4081659999937983,
+          "totalMs": 0.43383300000277814
+        },
+        "products": {
+          "ttfbMs": 0.6376250000030268,
+          "totalMs": 0.697915999990073
+        },
+        "dashboard": {
+          "ttfbMs": 0.9385420000035083,
+          "totalMs": 10.590417000013986
+        },
+        "api": {
+          "ttfbMs": 0.34487499999522697,
+          "totalMs": 0.3695830000069691
+        }
+      },
+      "deployMB": 44.307162284851074,
+      "deployFiles": 1523,
+      "clientJsKB": 559.96484375,
+      "clientJsGzKB": 172.466796875,
+      "scripts": 7
+    },
+    "tanstack-baseline": {
+      "html": {
+        "home": 2.083984375,
+        "products": 45.009765625,
+        "dashboard": 45.13671875,
+        "api": 21.5673828125
+      },
+      "serial": {
+        "home": {
+          "ttfbMs": 0.43933299998752773,
+          "totalMs": 0.4651670000166632
+        },
+        "products": {
+          "ttfbMs": 15.215709000010975,
+          "totalMs": 15.305416999995941
+        },
+        "dashboard": {
+          "ttfbMs": 15.508750000008149,
+          "totalMs": 15.68712499999674
+        },
+        "api": {
+          "ttfbMs": 12.865208000002895,
+          "totalMs": 13.078499999974156
+        }
+      },
+      "deployMB": 1.361745834350586,
+      "deployFiles": 23,
+      "clientJsKB": 343.0888671875,
+      "clientJsGzKB": 110.1650390625,
+      "scripts": 2
+    },
+    "next-baseline": {
+      "html": {
+        "home": 5.2421875,
+        "products": 100.5654296875,
+        "dashboard": 101.3037109375,
+        "api": 21.5673828125
+      },
+      "serial": {
+        "home": {
+          "ttfbMs": 1.2386660000192933,
+          "totalMs": 1.2880000000004657
+        },
+        "products": {
+          "ttfbMs": 16.197999999974854,
+          "totalMs": 16.318290999974124
+        },
+        "dashboard": {
+          "ttfbMs": 15.900582999980543,
+          "totalMs": 16.007500000006985
+        },
+        "api": {
+          "ttfbMs": 13.928917000012007,
+          "totalMs": 14.251625000033528
+        }
+      },
+      "deployMB": 32.04639720916748,
+      "deployFiles": 1158,
+      "clientJsKB": 558.271484375,
+      "clientJsGzKB": 172.0703125,
+      "scripts": 7
+    }
+  },
+  "runs": [
+    {
+      "round": 0,
+      "target": "tanstack-optimized",
+      "coldStartMs": 92.74487499999998,
+      "idleRssMB": 58.046875,
+      "routes": {
+        "home": {
+          "rps": 34308.81,
+          "requests": 686155,
+          "ok": 686155,
+          "non2xx": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "latency": {
+            "avg": 2.34,
+            "p50": 2,
+            "p75": 2,
+            "p90": 3,
+            "p99": 17,
+            "max": 103
+          },
+          "throughputMBs": 78.265625,
+          "kbPerResponse": 2.3359375,
+          "cpuCores": 1.9021415307215612,
+          "cpuMsPerReq": 0.05551223848838819,
+          "peakRssMB": 202.09375,
+          "avgRssMB": 201.8083984375
+        },
+        "products": {
+          "rps": 26569.6,
+          "requests": 531382,
+          "ok": 531382,
+          "non2xx": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "latency": {
+            "avg": 3.3,
+            "p50": 3,
+            "p75": 3,
+            "p90": 4,
+            "p99": 19,
+            "max": 73
+          },
+          "throughputMBs": 1176.85,
+          "kbPerResponse": 45.353515625,
+          "cpuCores": 2.011382211194408,
+          "cpuMsPerReq": 0.07580234181812708,
+          "peakRssMB": 287.21875,
+          "avgRssMB": 281.3017578125
+        },
+        "dashboard": {
+          "rps": 1467.8,
+          "requests": 29356,
+          "ok": 29356,
+          "non2xx": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "latency": {
+            "avg": 67.69,
+            "p50": 63,
+            "p75": 68,
+            "p90": 77,
+            "p99": 121,
+            "max": 3407
+          },
+          "throughputMBs": 65.2375,
+          "kbPerResponse": 45.51171875,
+          "cpuCores": 1.1253642569004667,
+          "cpuMsPerReq": 0.7688377163101242,
+          "peakRssMB": 550.234375,
+          "avgRssMB": 490.8126953125
+        },
+        "api": {
+          "rps": 13142.8,
+          "requests": 262849,
+          "ok": 262849,
+          "non2xx": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "latency": {
+            "avg": 7.06,
+            "p50": 6,
+            "p75": 7,
+            "p90": 7,
+            "p99": 22,
+            "max": 79
+          },
+          "throughputMBs": 280.71875,
+          "kbPerResponse": 21.87109375,
+          "cpuCores": 0.9583068221421421,
+          "cpuMsPerReq": 0.0730076964340743,
+          "peakRssMB": 489.671875,
+          "avgRssMB": 488.6154296875
+        }
+      }
+    },
+    {
+      "round": 0,
+      "target": "next-optimized",
+      "coldStartMs": 347.38758300000336,
+      "idleRssMB": 99.1875,
+      "routes": {
+        "home": {
+          "rps": 11382,
+          "requests": 227643,
+          "ok": 227643,
+          "non2xx": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "latency": {
+            "avg": 8.26,
+            "p50": 8,
+            "p75": 8,
+            "p90": 9,
+            "p99": 23,
+            "max": 89
+          },
+          "throughputMBs": 66.37421875,
+          "kbPerResponse": 5.970703125,
+          "cpuCores": 1.0692947911055868,
+          "cpuMsPerReq": 0.0940947009132721,
+          "peakRssMB": 420.453125,
+          "avgRssMB": 420.4482421875
+        },
+        "products": {
+          "rps": 3549.1,
+          "requests": 70971,
+          "ok": 70971,
+          "non2xx": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "latency": {
+            "avg": 27.73,
+            "p50": 26,
+            "p75": 28,
+            "p90": 34,
+            "p99": 53,
+            "max": 1387
+          },
+          "throughputMBs": 337.2875,
+          "kbPerResponse": 97.3212890625,
+          "cpuCores": 1.086430700324356,
+          "cpuMsPerReq": 0.3067450085246087,
+          "peakRssMB": 420.609375,
+          "avgRssMB": 420.609375
+        },
+        "dashboard": {
+          "rps": 109.65,
+          "requests": 2193,
+          "ok": 2190,
+          "non2xx": 0,
+          "errors": 7,
+          "timeouts": 7,
+          "latency": {
+            "avg": 863.34,
+            "p50": 768,
+            "p75": 900,
+            "p90": 1134,
+            "p99": 6180,
+            "max": 9939
+          },
+          "throughputMBs": 18.205859375,
+          "kbPerResponse": 170.0345310362517,
+          "cpuCores": 1.6432808380116286,
+          "cpuMsPerReq": 15.105022831050235,
+          "peakRssMB": 793.578125,
+          "avgRssMB": 729.9755859375
+        },
+        "api": {
+          "rps": 9170.3,
+          "requests": 183381,
+          "ok": 183381,
+          "non2xx": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "latency": {
+            "avg": 10.43,
+            "p50": 10,
+            "p75": 10,
+            "p90": 12,
+            "p99": 27,
+            "max": 72
+          },
+          "throughputMBs": 196.125,
+          "kbPerResponse": 21.9033203125,
+          "cpuCores": 1.0982557098442591,
+          "cpuMsPerReq": 0.12002333938630498,
+          "peakRssMB": 734.890625,
+          "avgRssMB": 716.526171875
+        }
+      }
+    },
+    {
+      "round": 0,
+      "target": "tanstack-baseline",
+      "coldStartMs": 146.17070899999817,
+      "idleRssMB": 66.953125,
+      "routes": {
+        "home": {
+          "rps": 12172.8,
+          "requests": 243445,
+          "ok": 243445,
+          "non2xx": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "latency": {
+            "avg": 7.72,
+            "p50": 6,
+            "p75": 9,
+            "p90": 11,
+            "p99": 25,
+            "max": 121
+          },
+          "throughputMBs": 26.93203125,
+          "kbPerResponse": 2.265625,
+          "cpuCores": 1.3598870358708282,
+          "cpuMsPerReq": 0.11205816508862369,
+          "peakRssMB": 332.15625,
+          "avgRssMB": 324.651171875
+        },
+        "products": {
+          "rps": 1649.65,
+          "requests": 32993,
+          "ok": 32993,
+          "non2xx": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "latency": {
+            "avg": 60.17,
+            "p50": 58,
+            "p75": 60,
+            "p90": 68,
+            "p99": 102,
+            "max": 154
+          },
+          "throughputMBs": 72.88671875,
+          "kbPerResponse": 45.2451171875,
+          "cpuCores": 1.09919567017649,
+          "cpuMsPerReq": 0.6680204891946777,
+          "peakRssMB": 514.171875,
+          "avgRssMB": 487.69296875
+        },
+        "dashboard": {
+          "rps": 1548.6,
+          "requests": 30972,
+          "ok": 30972,
+          "non2xx": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "latency": {
+            "avg": 64.06,
+            "p50": 61,
+            "p75": 66,
+            "p90": 75,
+            "p99": 110,
+            "max": 199
+          },
+          "throughputMBs": 68.62578125,
+          "kbPerResponse": 45.3779296875,
+          "cpuCores": 1.0826846779990926,
+          "cpuMsPerReq": 0.6999870851091311,
+          "peakRssMB": 519.59375,
+          "avgRssMB": 519.565625
+        },
+        "api": {
+          "rps": 7253.2,
+          "requests": 145059,
+          "ok": 145059,
+          "non2xx": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "latency": {
+            "avg": 13.28,
+            "p50": 13,
+            "p75": 14,
+            "p90": 15,
+            "p99": 27,
+            "max": 40
+          },
+          "throughputMBs": 153.9625,
+          "kbPerResponse": 21.7373046875,
+          "cpuCores": 0.6770662607634597,
+          "cpuMsPerReq": 0.0934792050131326,
+          "peakRssMB": 607.8125,
+          "avgRssMB": 607.175390625
+        }
+      }
+    },
+    {
+      "round": 0,
+      "target": "next-baseline",
+      "coldStartMs": 343.98037499998463,
+      "idleRssMB": 99.359375,
+      "routes": {
+        "home": {
+          "rps": 2812.4,
+          "requests": 56236,
+          "ok": 56236,
+          "non2xx": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "latency": {
+            "avg": 35.16,
+            "p50": 33,
+            "p75": 37,
+            "p90": 43,
+            "p99": 57,
+            "max": 326
+          },
+          "throughputMBs": 15.3462890625,
+          "kbPerResponse": 5.5888671875,
+          "cpuCores": 1.202249405167891,
+          "cpuMsPerReq": 0.4289067501244754,
+          "peakRssMB": 506.609375,
+          "avgRssMB": 499.894140625
+        },
+        "products": {
+          "rps": 328.25,
+          "requests": 6565,
+          "ok": 6565,
+          "non2xx": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "latency": {
+            "avg": 302.88,
+            "p50": 297,
+            "p75": 311,
+            "p90": 329,
+            "p99": 389,
+            "max": 2733
+          },
+          "throughputMBs": 32.36953125,
+          "kbPerResponse": 100.9853515625,
+          "cpuCores": 1.4701895879298919,
+          "cpuMsPerReq": 4.498095963442497,
+          "peakRssMB": 769.21875,
+          "avgRssMB": 729.7763671875
+        },
+        "dashboard": {
+          "rps": 331.55,
+          "requests": 6631,
+          "ok": 6631,
+          "non2xx": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "latency": {
+            "avg": 299.2,
+            "p50": 290,
+            "p75": 304,
+            "p90": 315,
+            "p99": 517,
+            "max": 2878
+          },
+          "throughputMBs": 32.936328134536744,
+          "kbPerResponse": 101.7236328125,
+          "cpuCores": 1.4838998520271276,
+          "cpuMsPerReq": 4.480470517267381,
+          "peakRssMB": 786.40625,
+          "avgRssMB": 755.1054193037975
+        },
+        "api": {
+          "rps": 6979.2,
+          "requests": 139576,
+          "ok": 139576,
+          "non2xx": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "latency": {
+            "avg": 13.85,
+            "p50": 13,
+            "p75": 14,
+            "p90": 17,
+            "p99": 29,
+            "max": 76
+          },
+          "throughputMBs": 148.73125,
+          "kbPerResponse": 21.82421875,
+          "cpuCores": 1.010117475393624,
+          "cpuMsPerReq": 0.1449389579870464,
+          "peakRssMB": 764.171875,
+          "avgRssMB": 762.819921875
+        }
+      }
+    },
+    {
+      "round": 1,
+      "target": "next-optimized",
+      "coldStartMs": 388.24420799996005,
+      "idleRssMB": 99.390625,
+      "routes": {
+        "home": {
+          "rps": 11085.6,
+          "requests": 221691,
+          "ok": 221691,
+          "non2xx": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "latency": {
+            "avg": 8.5,
+            "p50": 8,
+            "p75": 8,
+            "p90": 10,
+            "p99": 26,
+            "max": 65
+          },
+          "throughputMBs": 64.63359375,
+          "kbPerResponse": 5.970703125,
+          "cpuCores": 0.9908561552215306,
+          "cpuMsPerReq": 0.0895390430824887,
+          "peakRssMB": 379.921875,
+          "avgRssMB": 359.148828125
+        },
+        "products": {
+          "rps": 3688.1,
+          "requests": 73750,
+          "ok": 73750,
+          "non2xx": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "latency": {
+            "avg": 26.65,
+            "p50": 25,
+            "p75": 27,
+            "p90": 31,
+            "p99": 50,
+            "max": 1305
+          },
+          "throughputMBs": 350.425,
+          "kbPerResponse": 97.3212890625,
+          "cpuCores": 1.030608213399209,
+          "cpuMsPerReq": 0.28,
+          "peakRssMB": 354.625,
+          "avgRssMB": 354.4337890625
+        },
+        "dashboard": {
+          "rps": 78,
+          "requests": 1560,
+          "ok": 1557,
+          "non2xx": 0,
+          "errors": 29,
+          "timeouts": 29,
+          "latency": {
+            "avg": 1040.3,
+            "p50": 857,
+            "p75": 1156,
+            "p90": 1361,
+            "p99": 7762,
+            "max": 9936
+          },
+          "throughputMBs": 12.93037109375,
+          "kbPerResponse": 169.73964092548076,
+          "cpuCores": 1.636491190945144,
+          "cpuMsPerReq": 21.136801541425815,
+          "peakRssMB": 713.234375,
+          "avgRssMB": 682.74140625
+        },
+        "api": {
+          "rps": 8648.6,
+          "requests": 172959,
+          "ok": 172959,
+          "non2xx": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "latency": {
+            "avg": 11.11,
+            "p50": 10,
+            "p75": 11,
+            "p90": 14,
+            "p99": 31,
+            "max": 77
+          },
+          "throughputMBs": 184.9953125,
+          "kbPerResponse": 21.9033203125,
+          "cpuCores": 1.0419749694214815,
+          "cpuMsPerReq": 0.12072225209442698,
+          "peakRssMB": 754.625,
+          "avgRssMB": 700.3150390625
+        }
+      }
+    },
+    {
+      "round": 1,
+      "target": "tanstack-baseline",
+      "coldStartMs": 146.86441699997522,
+      "idleRssMB": 66.828125,
+      "routes": {
+        "home": {
+          "rps": 10019.9,
+          "requests": 200384,
+          "ok": 200384,
+          "non2xx": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "latency": {
+            "avg": 9.5,
+            "p50": 8,
+            "p75": 10,
+            "p90": 14,
+            "p99": 35,
+            "max": 122
+          },
+          "throughputMBs": 22.1681640625,
+          "kbPerResponse": 2.265625,
+          "cpuCores": 1.3255765824877694,
+          "cpuMsPerReq": 0.1326453209837113,
+          "peakRssMB": 357.515625,
+          "avgRssMB": 357.1669921875
+        },
+        "products": {
+          "rps": 1530.5,
+          "requests": 30610,
+          "ok": 30610,
+          "non2xx": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "latency": {
+            "avg": 64.83,
+            "p50": 63,
+            "p75": 66,
+            "p90": 75,
+            "p99": 104,
+            "max": 189
+          },
+          "throughputMBs": 67.625,
+          "kbPerResponse": 45.2451171875,
+          "cpuCores": 1.1013348253569184,
+          "cpuMsPerReq": 0.7206795164978764,
+          "peakRssMB": 500.390625,
+          "avgRssMB": 483.394140625
+        },
+        "dashboard": {
+          "rps": 1626,
+          "requests": 32520,
+          "ok": 32520,
+          "non2xx": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "latency": {
+            "avg": 61.04,
+            "p50": 59,
+            "p75": 61,
+            "p90": 67,
+            "p99": 90,
+            "max": 115
+          },
+          "throughputMBs": 72.05625000953674,
+          "kbPerResponse": 45.3779296875,
+          "cpuCores": 1.1028385237830542,
+          "cpuMsPerReq": 0.6795817958179584,
+          "peakRssMB": 549.703125,
+          "avgRssMB": 533.61015625
+        },
+        "api": {
+          "rps": 7214.6,
+          "requests": 144281,
+          "ok": 144281,
+          "non2xx": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "latency": {
+            "avg": 13.37,
+            "p50": 13,
+            "p75": 14,
+            "p90": 15,
+            "p99": 27,
+            "max": 51
+          },
+          "throughputMBs": 153.14375000953675,
+          "kbPerResponse": 21.7373046875,
+          "cpuCores": 0.6524770274965875,
+          "cpuMsPerReq": 0.0905871181929706,
+          "peakRssMB": 633.34375,
+          "avgRssMB": 633.34375
+        }
+      }
+    },
+    {
+      "round": 1,
+      "target": "next-baseline",
+      "coldStartMs": 334.55487500003073,
+      "idleRssMB": 99.65625,
+      "routes": {
+        "home": {
+          "rps": 2715.2,
+          "requests": 54293,
+          "ok": 54293,
+          "non2xx": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "latency": {
+            "avg": 36.43,
+            "p50": 35,
+            "p75": 36,
+            "p90": 42,
+            "p99": 54,
+            "max": 353
+          },
+          "throughputMBs": 14.81640625,
+          "kbPerResponse": 5.5888671875,
+          "cpuCores": 1.3853458063339714,
+          "cpuMsPerReq": 0.5124049140773212,
+          "peakRssMB": 511.671875,
+          "avgRssMB": 499.826171875
+        },
+        "products": {
+          "rps": 324,
+          "requests": 6480,
+          "ok": 6480,
+          "non2xx": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "latency": {
+            "avg": 306.33,
+            "p50": 293,
+            "p75": 312,
+            "p90": 346,
+            "p99": 515,
+            "max": 2835
+          },
+          "throughputMBs": 31.95234375,
+          "kbPerResponse": 100.9853515625,
+          "cpuCores": 1.4967293596419187,
+          "cpuMsPerReq": 4.6419753086419755,
+          "peakRssMB": 761.703125,
+          "avgRssMB": 739.0720703125
+        },
+        "dashboard": {
+          "rps": 328.05,
+          "requests": 6561,
+          "ok": 6561,
+          "non2xx": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "latency": {
+            "avg": 301.64,
+            "p50": 297,
+            "p75": 308,
+            "p90": 320,
+            "p99": 406,
+            "max": 2697
+          },
+          "throughputMBs": 32.587109375,
+          "kbPerResponse": 101.7236328125,
+          "cpuCores": 1.4890231665901406,
+          "cpuMsPerReq": 4.5450388660265215,
+          "peakRssMB": 760.578125,
+          "avgRssMB": 735.0761471518987
+        },
+        "api": {
+          "rps": 6926,
+          "requests": 138510,
+          "ok": 138510,
+          "non2xx": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "latency": {
+            "avg": 13.96,
+            "p50": 13,
+            "p75": 14,
+            "p90": 17,
+            "p99": 29,
+            "max": 60
+          },
+          "throughputMBs": 147.5921875,
+          "kbPerResponse": 21.82421875,
+          "cpuCores": 1.1241638235799436,
+          "cpuMsPerReq": 0.16258753880586235,
+          "peakRssMB": 745.75,
+          "avgRssMB": 744.3126953125
+        }
+      }
+    },
+    {
+      "round": 1,
+      "target": "tanstack-optimized",
+      "coldStartMs": 116.20116699999198,
+      "idleRssMB": 58.09375,
+      "routes": {
+        "home": {
+          "rps": 34093.2,
+          "requests": 681766,
+          "ok": 681766,
+          "non2xx": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "latency": {
+            "avg": 2.37,
+            "p50": 2,
+            "p75": 2,
+            "p90": 3,
+            "p99": 18,
+            "max": 24
+          },
+          "throughputMBs": 77.75625,
+          "kbPerResponse": 2.3359375,
+          "cpuCores": 1.9744526722252524,
+          "cpuMsPerReq": 0.05799643866077217,
+          "peakRssMB": 188.53125,
+          "avgRssMB": 188.2751953125
+        },
+        "products": {
+          "rps": 22904.8,
+          "requests": 458055,
+          "ok": 458055,
+          "non2xx": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "latency": {
+            "avg": 3.85,
+            "p50": 3,
+            "p75": 4,
+            "p90": 5,
+            "p99": 23,
+            "max": 33
+          },
+          "throughputMBs": 1014.3125,
+          "kbPerResponse": 45.353515625,
+          "cpuCores": 1.9864006048589793,
+          "cpuMsPerReq": 0.08688912903472291,
+          "peakRssMB": 293.375,
+          "avgRssMB": 271.9380859375
+        },
+        "dashboard": {
+          "rps": 1417.2,
+          "requests": 28344,
+          "ok": 28344,
+          "non2xx": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "latency": {
+            "avg": 70.01,
+            "p50": 68,
+            "p75": 70,
+            "p90": 76,
+            "p99": 110,
+            "max": 3675
+          },
+          "throughputMBs": 62.98515625,
+          "kbPerResponse": 45.51171875,
+          "cpuCores": 1.1361070168008782,
+          "cpuMsPerReq": 0.8026390064916742,
+          "peakRssMB": 599.34375,
+          "avgRssMB": 583.7658203125
+        },
+        "api": {
+          "rps": 13108.1,
+          "requests": 262163,
+          "ok": 262163,
+          "non2xx": 0,
+          "errors": 0,
+          "timeouts": 0,
+          "latency": {
+            "avg": 7.07,
+            "p50": 6,
+            "p75": 7,
+            "p90": 9,
+            "p99": 22,
+            "max": 53
+          },
+          "throughputMBs": 279.98125,
+          "kbPerResponse": 21.87109375,
+          "cpuCores": 0.9635672056766343,
+          "cpuMsPerReq": 0.07361832142598311,
+          "peakRssMB": 602.21875,
+          "avgRssMB": 601.212890625
+        }
+      }
+    }
+  ]
+}

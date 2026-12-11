@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TanStack Start vs Next.js benchmark</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f6f4; --card: #ffffff; --border: #e4e4e0;
+  --text: #191919; --muted: #666666; --good: #0a7a24; --bad: #c0362c;
+}
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark; --bg: #111111; --card: #191919; --border: #2c2c2c; --text: #efefef; --muted: #9c9c9c; --good: #3ccf55; --bad: #ff6b5e; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--text); font: 13px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 1064px; margin: 0 auto; padding: 28px 32px 40px; }
+h1 { font-size: 24px; margin: 0 0 6px; letter-spacing: -0.01em; }
+.subtitle { margin: 0; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.chip { font-size: 12px; padding: 3px 8px; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); background: var(--card); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 18px 0 6px; font-size: 13px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; flex: none; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 14px 0 4px; }
+.tile, .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+.tile { padding: 14px 16px; }
+.tile .k { font-size: 12px; color: var(--muted); }
+.tile .v { font-size: 26px; font-weight: 650; letter-spacing: -0.02em; margin: 2px 0; font-variant-numeric: tabular-nums; }
+.tile .s { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 6px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.card { padding: 16px; margin-top: 12px; }
+.card h2 { font-size: 15px; margin: 0 0 2px; }
+.sub { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+svg text { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+svg .lbl { fill: var(--text); font-weight: 600; }
+svg .cat { fill: var(--text); font-size: 12px; }
+.tt { position: fixed; pointer-events: none; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.12); display: none; z-index: 10; }
+.tt .row { display: flex; justify-content: space-between; gap: 14px; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 11.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+th, td { padding: 5px 6px; border-bottom: 1px solid var(--border); text-align: right; }
+th:nth-child(-n+2), td:nth-child(-n+2) { text-align: left; }
+th { color: var(--muted); font-weight: 500; }
+.best { color: var(--good); font-weight: 650; }
+.bad { color: var(--bad); font-weight: 650; }
+ul.notes { margin: 4px 0 0; padding-left: 18px; color: var(--muted); font-size: 12.5px; }
+ul.notes code, .method code { font-size: 11.5px; }
+.method { color: var(--muted); font-size: 12.5px; }
+.method ul { margin: 6px 0 0; padding-left: 18px; }
+@media (max-width: 700px) { .grid2 { grid-template-columns: 1fr; } .wrap { padding: 16px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="title"></h1>
+  <p class="subtitle" id="subtitle"></p>
+  <div class="chips" id="chips"></div>
+  <div class="legend" id="legend"></div>
+  <div class="tiles" id="tiles"></div>
+
+  <div class="card"><h2 data-t="rpsTitle"></h2><p class="sub" data-t="rpsSub"></p><div id="rps"></div></div>
+  <div class="grid2">
+    <div class="card"><h2 data-t="p50Title"></h2><p class="sub" data-t="msLoad"></p><div id="p50"></div></div>
+    <div class="card"><h2 data-t="p99Title"></h2><p class="sub" data-t="msLoad"></p><div id="p99"></div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h2 data-t="cpuTitle"></h2><p class="sub" data-t="cpuSub"></p><div id="cpu"></div></div>
+    <div class="card"><h2 data-t="rssTitle"></h2><p class="sub" data-t="rssSub"></p><div id="rss"></div></div>
+  </div>
+  <div class="grid2" id="serialRow">
+    <div class="card"><h2 data-t="ttfbTitle"></h2><p class="sub" data-t="serialSub"></p><div id="ttfb"></div></div>
+    <div class="card"><h2 data-t="totalTitle"></h2><p class="sub" data-t="serialSub"></p><div id="total"></div></div>
+  </div>
+  <div class="card"><h2 data-t="footTitle"></h2><p class="sub" data-t="footSub"></p><div id="foot"></div></div>
+  <div class="card"><h2 data-t="tableTitle"></h2><p class="sub" id="tableSub"></p><div class="scroll" id="table"></div></div>
+  <div class="card"><h2 data-t="whatTitle"></h2><div class="grid2" id="what"></div></div>
+  <div class="card method"><h2 style="color:var(--text)" data-t="methodTitle"></h2><ul id="method"></ul></div>
+</div>
+<div class="tt" id="tt"></div>
+<script>
+const DATA = /*__DATA__*/null;
+const L = DATA.lang;
+const T = {
+  en: {
+    title: 'TanStack Start vs Next.js — load test',
+    subtitle: (m) => `${m.targets} targets · ${m.routes} routes · production builds, one Node process each · ${m.connections} concurrent connections · ${m.duration}s per run after ${m.warmup}s warm-up · simulated DB latency ${m.db} ms`,
+    cores: 'cores', rounds: 'round(s), rotating order',
+    fastest: 'fastest', vsSlowest: (x, n) => `${x}× the slowest (${n})`, reqs: 'req/s',
+    rpsTitle: 'Throughput · requests per second (higher is better)', rpsSub: 'mean req/s at saturation · hover a bar for the ratio to the best',
+    p50Title: 'Median latency · p50 (lower is better)', p99Title: 'Tail latency · p99 (lower is better)', msLoad: 'milliseconds under load',
+    cpuTitle: 'CPU per request (lower is better)', cpuSub: 'CPU-milliseconds of server process time per successful response',
+    rssTitle: 'Peak memory under load (lower is better)', rssSub: 'RSS (MB) of the server process tree; routes run back to back in one process',
+    ttfbTitle: 'Time to first byte, unloaded (lower is better)', totalTitle: 'Full response, unloaded (lower is better)', serialSub: (n) => `one request at a time, median of ${n} · ms`,
+    footTitle: 'Footprint & payload (lower is better)', footSub: 'startup, idle memory, what you deploy and what the browser downloads',
+    cold: 'Cold start to first 200', idle: 'Idle memory after boot', deploy: 'Deploy output on disk', files: 'Files in deploy output', js: 'Client JS, dashboard', html: 'HTML, dashboard', uncompressed: 'uncompressed',
+    tableTitle: 'All numbers', tableSub: (n) => `mean of ${n} rounds · green = best of the selection · CPU cores = how much of the machine the server used at saturation`,
+    route: 'Route', target: 'Target', cpuCores: 'CPU cores', cpuMs: 'CPU-ms/req', peak: 'peak RSS MB', kbResp: 'KB/resp', errors: 'errors',
+    whatTitle: 'What each target does', methodTitle: 'How it was measured', ratio: (x) => `${x}× the best`, best: 'best',
+  },
+  pt: {
+    title: 'TanStack Start vs Next.js — teste de carga',
+    subtitle: (m) => `${m.targets} alvos · ${m.routes} rotas · builds de produção, um processo Node para cada · ${m.connections} conexões simultâneas · ${m.duration}s por execução após ${m.warmup}s de aquecimento · latência simulada do banco ${m.db} ms`,
+    cores: 'núcleos', rounds: 'rodada(s), ordem alternada',
+    fastest: 'mais rápido', vsSlowest: (x, n) => `${x}× o mais lento (${n})`, reqs: 'req/s',
+    rpsTitle: 'Throughput · requisições por segundo (maior é melhor)', rpsSub: 'média de req/s em saturação · passe o mouse numa barra para ver a razão para o melhor',
+    p50Title: 'Latência mediana · p50 (menor é melhor)', p99Title: 'Latência de cauda · p99 (menor é melhor)', msLoad: 'milissegundos sob carga',
+    cpuTitle: 'CPU por requisição (menor é melhor)', cpuSub: 'milissegundos de CPU do processo do servidor por resposta bem-sucedida',
+    rssTitle: 'Pico de memória sob carga (menor é melhor)', rssSub: 'RSS (MB) da árvore de processos do servidor; as rotas rodam em sequência no mesmo processo',
+    ttfbTitle: 'Primeiro byte sem carga (menor é melhor)', totalTitle: 'Resposta completa sem carga (menor é melhor)', serialSub: (n) => `um request por vez, mediana de ${n} · ms`,
+    footTitle: 'Footprint e payload (menor é melhor)', footSub: 'inicialização, memória ociosa, o que vai pro deploy e o que o navegador baixa',
+    cold: 'Cold start até o primeiro 200', idle: 'Memória ociosa após o boot', deploy: 'Saída de deploy em disco', files: 'Arquivos na saída de deploy', js: 'JS no cliente, dashboard', html: 'HTML, dashboard', uncompressed: 'sem compressão',
+    tableTitle: 'Todos os números', tableSub: (n) => `média de ${n} rodadas · verde = melhor da seleção · núcleos de CPU = quanto da máquina o servidor usou em saturação`,
+    route: 'Rota', target: 'Alvo', cpuCores: 'núcleos CPU', cpuMs: 'CPU-ms/req', peak: 'pico RSS MB', kbResp: 'KB/resp', errors: 'erros',
+    whatTitle: 'O que cada alvo faz', methodTitle: 'Como foi medido', ratio: (x) => `${x}× o melhor`, best: 'melhor',
+  },
+}[L];
+
+const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+const TG = DATA.targets.map((t) => ({ ...t, c: dark ? t.colorDark : t.color }));
+const R = DATA.routes;
+const A = DATA.agg;
+const loc = L === 'pt' ? 'pt-BR' : 'en-US';
+const fmt = (v, d = 0) => (v == null || Number.isNaN(v) ? '—' : Number(v).toLocaleString(loc, { maximumFractionDigits: d, minimumFractionDigits: d }));
+const $ = (id) => document.getElementById(id);
+const tt = $('tt');
+const showTT = (e, html) => { tt.innerHTML = html; tt.style.display = 'block'; moveTT(e); };
+function moveTT(e) {
+  const r = tt.getBoundingClientRect();
+  let x = e.clientX + 14, y = e.clientY + 14;
+  if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 14;
+  if (y + r.height > innerHeight - 8) y = e.clientY - r.height - 14;
+  tt.style.left = x + 'px'; tt.style.top = y + 'px';
+}
+const hideTT = () => (tt.style.display = 'none');
+const dig = (v) => (v >= 10 ? 0 : v >= 1 ? 1 : 2);
+
+/* Grouped horizontal bars. groups: [{label, note, values: {targetId: number}, unit, digits, better}] */
+function bars(el, groups, opts = {}) {
+  const W = el.clientWidth || 600;
+  const n = TG.length, barH = n > 2 ? 15 : 18, gap = 2, groupGap = 16;
+  const labelW = opts.labelW ?? Math.min(190, W * 0.3), valW = 86;
+  const plotW = Math.max(40, W - labelW - valW);
+  const H = groups.length * (n * barH + (n - 1) * gap) + (groups.length - 1) * groupGap + 6;
+  let s = `<svg width="${W}" height="${H}" role="img">`;
+  const hits = [];
+  let y = 3;
+  for (const g of groups) {
+    const vals = TG.map((t) => g.values[t.id]).filter((v) => v != null);
+    const max = Math.max(...vals) || 1;
+    const best = g.better === 'high' ? Math.max(...vals) : Math.min(...vals);
+    const gh = n * barH + (n - 1) * gap;
+    s += `<text class="cat" x="0" y="${y + gh / 2 + (g.note && !opts.compact ? -2 : 4)}">${opts.compact ? g.tiny : g.label}</text>`;
+    if (g.note && !opts.compact) s += `<text x="0" y="${y + gh / 2 + 12}">${g.note}</text>`;
+    TG.forEach((t, i) => {
+      const v = g.values[t.id];
+      const by = y + i * (barH + gap);
+      if (v == null) return;
+      const w = Math.max(2, (v / max) * plotW), r = Math.min(4, w / 2), x0 = labelW;
+      s += `<path fill="${t.c}" d="M${x0},${by} H${x0 + w - r} Q${x0 + w},${by} ${x0 + w},${by + r} V${by + barH - r} Q${x0 + w},${by + barH} ${x0 + w - r},${by + barH} H${x0} Z"/>`;
+      s += `<text class="lbl" x="${x0 + w + 6}" y="${by + barH / 2 + 4}">${fmt(v, g.digits ?? dig(v))}${g.unit ? ' ' + g.unit : ''}</text>`;
+      const ratio = g.better === 'high' ? best / v : v / best;
+      hits.push({ y: by, h: barH, html: `<b>${g.label}</b><div class="row"><span><i class="sw" style="background:${t.c}"></i> ${t.label}</span><span>${fmt(v, g.digits ?? dig(v))} ${g.unit ?? ''}</span></div><div class="row" style="color:var(--muted)"><span></span><span>${Math.abs(ratio - 1) < 1e-9 ? T.best : T.ratio(fmt(ratio, 1))}</span></div>` });
+    });
+    y += gh + groupGap;
+  }
+  el.innerHTML = s + '</svg>';
+  const svg = el.firstChild;
+  for (const h of hits) {
+    const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    r.setAttribute('x', 0); r.setAttribute('y', h.y - 1); r.setAttribute('width', W); r.setAttribute('height', h.h + 2); r.setAttribute('fill', 'transparent');
+    r.addEventListener('mouseenter', (e) => showTT(e, h.html)); r.addEventListener('mousemove', moveTT); r.addEventListener('mouseleave', hideTT);
+    svg.appendChild(r);
+  }
+}
+
+const routeGroups = (get, unit, better, digits) => R.map((r) => ({ label: r.label, tiny: r.tiny, note: r.note, unit, better, digits, values: Object.fromEntries(TG.map((t) => [t.id, get(A[t.id], r.id)])) }));
+
+function render() {
+  const m = DATA.meta;
+  document.documentElement.lang = L === 'pt' ? 'pt-BR' : 'en';
+  $('title').textContent = T.title;
+  $('subtitle').textContent = T.subtitle({ targets: TG.length, routes: R.length, connections: m.connections, duration: m.duration, warmup: m.warmup, db: m.dbLatency });
+  const chips = [`${m.cpu} · ${m.cores} ${T.cores} · ${fmt(m.memGB)} GB`, `${m.platform}`, `Node ${m.node}`, ...[...new Set(TG.map((t) => t.versionLabel))], `React ${m.react}`, `autocannon · ${m.rounds} ${T.rounds}`];
+  $('chips').innerHTML = chips.map((c) => `<span class="chip">${c}</span>`).join('');
+  $('legend').innerHTML = TG.map((t) => `<span><i class="sw" style="background:${t.c}"></i>${t.label}</span>`).join('');
+  document.querySelectorAll('[data-t]').forEach((el) => { const v = T[el.dataset.t]; el.textContent = typeof v === 'function' ? v(m.serial) : v; });
+
+  $('tiles').innerHTML = R.map((r) => {
+    const rows = TG.map((t) => ({ t, v: A[t.id].routes[r.id]?.rps })).filter((x) => x.v != null).sort((a, b) => b.v - a.v);
+    const top = rows[0], low = rows[rows.length - 1];
+    return `<div class="tile"><div class="k">${r.label} · ${T.fastest}</div><div class="v">${fmt(top.v)} <span style="font-size:13px;font-weight:500;color:var(--muted)">${T.reqs}</span></div><div class="s"><i class="sw" style="background:${top.t.c}"></i>${top.t.label}</div><div class="s">${T.vsSlowest(fmt(top.v / low.v, 1), low.t.label)}</div></div>`;
+  }).join('');
+
+  const compact = { compact: true, labelW: 78 };
+  bars($('rps'), routeGroups((a, r) => a.routes[r]?.rps, 'req/s', 'high', 0));
+  bars($('p50'), routeGroups((a, r) => a.routes[r]?.p50, 'ms', 'low'), compact);
+  bars($('p99'), routeGroups((a, r) => a.routes[r]?.p99, 'ms', 'low'), compact);
+  bars($('cpu'), routeGroups((a, r) => a.routes[r]?.cpuMsPerReq, 'ms', 'low', 3), compact);
+  bars($('rss'), routeGroups((a, r) => a.routes[r]?.peakRssMB, 'MB', 'low', 0), compact);
+  if (m.serial > 0) {
+    bars($('ttfb'), routeGroups((a, r) => a.serial?.[r]?.ttfbMs, 'ms', 'low', 2), compact);
+    bars($('total'), routeGroups((a, r) => a.serial?.[r]?.totalMs, 'ms', 'low', 2), compact);
+  } else $('serialRow').style.display = 'none';
+
+  const fg = (label, get, unit, digits, note) => ({ label, note, unit, digits, better: 'low', values: Object.fromEntries(TG.map((t) => [t.id, get(A[t.id])])) });
+  const foot = [
+    fg(T.cold, (a) => a.coldStartMs, 'ms', 0),
+    fg(T.idle, (a) => a.idleRssMB, 'MB', 0),
+    fg(T.deploy, (a) => a.deployMB, 'MB', 1),
+    fg(T.files, (a) => a.deployFiles, '', 0),
+  ];
+  if (R.some((r) => r.id === 'dashboard')) {
+    foot.push(fg(T.js, (a) => a.clientJsGzKB, 'KB gz', 0));
+    foot.push(fg(T.html, (a) => a.html?.dashboard, 'KB', 0, T.uncompressed));
+  }
+  bars($('foot'), foot, { labelW: 210 });
+
+  $('tableSub').textContent = T.tableSub(m.rounds);
+  const cols = [
+    ['rps', 'req/s', 0, 'high'], ['avg', 'avg ms', 1, 'low'], ['p50', 'p50 ms', 0, 'low'], ['p90', 'p90 ms', 0, 'low'], ['p99', 'p99 ms', 0, 'low'], ['max', 'max ms', 0, 'low'],
+    ['cpuCores', T.cpuCores, 2, null], ['cpuMsPerReq', T.cpuMs, 3, 'low'], ['peakRssMB', T.peak, 0, 'low'], ['kbPerResponse', T.kbResp, 1, null], ['failed', T.errors, 0, 'zero'],
+  ];
+  let h = `<table><thead><tr><th>${T.route}</th><th>${T.target}</th>${cols.map((c) => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>`;
+  for (const r of R) {
+    TG.forEach((t, i) => {
+      const row = A[t.id].routes[r.id];
+      if (!row) return;
+      h += `<tr><td>${i === 0 ? r.label : ''}</td><td><i class="sw" style="background:${t.c}"></i> ${t.label}</td>`;
+      for (const [k, , d, b] of cols) {
+        const v = row[k];
+        const all = TG.map((x) => A[x.id].routes[r.id]?.[k]).filter((x) => x != null);
+        let cls = '';
+        if (b === 'high' && v === Math.max(...all)) cls = 'best';
+        if (b === 'low' && v === Math.min(...all)) cls = 'best';
+        if (b === 'zero' && v > 0) cls = 'bad';
+        h += `<td class="${cls}">${fmt(v, d)}</td>`;
+      }
+      h += '</tr>';
+    });
+  }
+  $('table').innerHTML = h + '</tbody></table>';
+
+  $('what').innerHTML = TG.map((t) => `<div><div style="display:flex;align-items:center;gap:6px;font-weight:600"><i class="sw" style="background:${t.c}"></i>${t.label}</div><ul class="notes">${t.notes.map((x) => `<li>${x}</li>`).join('')}</ul></div>`).join('');
+  $('method').innerHTML = DATA.method.map((x) => `<li>${x}</li>`).join('');
+}
+render();
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 120); });
+</script>
+</body>
+</html>

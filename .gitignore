@@ -1,0 +1,12 @@
+node_modules/
+.DS_Store
+results/*
+!results/example/
+apps/*/.next/
+apps/*/.output/
+apps/*/.nitro/
+apps/*/.tanstack/
+apps/*/src/routeTree.gen.ts
+apps/*/next-env.d.ts
+*.log
+!results/example/logs/
