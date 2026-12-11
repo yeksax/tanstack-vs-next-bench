@@ -2,7 +2,7 @@
 // CLI de benchmark TanStack Start vs Next.js. Rode `node cli/bench.mjs --help`.
 import { parseArgs } from 'node:util'
 import { createInterface } from 'node:readline/promises'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { cpus, totalmem, platform, release } from 'node:os'
 import { execFileSync } from 'node:child_process'
 import { dirname, join, resolve } from 'node:path'
@@ -85,7 +85,7 @@ async function pickTargets() {
   if (!process.stdin.isTTY) return resolveTargets('all')
   const ids = Object.keys(TARGETS)
   log('\nQuais alvos você quer comparar? (escolha pelo menos dois)\n')
-  ids.forEach((id, i) => log(`  ${i + 1}) ${TARGETS[id].label.pt.padEnd(30)} ${id}`))
+  for (const [i, id] of ids.entries()) log(`  ${i + 1}) ${TARGETS[id].label.pt.padEnd(30)} ${id}`)
   const rl = createInterface({ input: process.stdin, output: process.stdout })
   try {
     for (;;) {
@@ -117,7 +117,7 @@ async function outputs(raw, outDir, lang, png) {
   writeReport(raw, agg, join(outDir, 'report.html'), lang)
   const md = summaryMarkdown(raw, agg, lang)
   writeFileSync(join(outDir, 'summary.md'), md)
-  log('\n' + md)
+  log(`\n${md}`)
   if (png) {
     const r = await renderPng(join(outDir, 'report.html'), join(outDir, 'report.png'))
     if (r.skipped) log(`PNG não gerado: ${r.skipped}`)

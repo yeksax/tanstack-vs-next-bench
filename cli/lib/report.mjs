@@ -66,18 +66,18 @@ export function summaryMarkdown(raw, agg, lang = 'pt') {
     lines.push(`| ${t.target} | req/s | ${t.vsBest} | p50 ms | p90 ms | p99 ms | max ms | ${t.cpu} | ${t.peak} | ${t.kb} | ${t.errors} |`)
     lines.push('|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|')
     for (const { id, a } of rows) {
-      lines.push(`| ${id} | ${f(a.rps)} | ${a.rps === best ? t.best : f(a.rps / best, 2) + '×'} | ${f(a.p50)} | ${f(a.p90)} | ${f(a.p99)} | ${f(a.max)} | ${f(a.cpuMsPerReq, 3)} | ${f(a.peakRssMB)} | ${f(a.kbPerResponse, 1)} | ${a.failed} |`)
+      lines.push(`| ${id} | ${f(a.rps)} | ${a.rps === best ? t.best : `${f(a.rps / best, 2)}×`} | ${f(a.p50)} | ${f(a.p90)} | ${f(a.p99)} | ${f(a.max)} | ${f(a.cpuMsPerReq, 3)} | ${f(a.peakRssMB)} | ${f(a.kbPerResponse, 1)} | ${a.failed} |`)
     }
     lines.push('')
   }
   lines.push(`## ${t.foot}`)
   lines.push('')
   const hasSerial = m.serial > 0
-  lines.push(`| ${t.target} | ${t.version} | ${t.cold} | ${t.idle} | ${t.deploy} | ${t.files} | ${t.js}${hasSerial ? ' | ' + m.routes.map((r) => t.serial(r)).join(' | ') : ''} |`)
+  lines.push(`| ${t.target} | ${t.version} | ${t.cold} | ${t.idle} | ${t.deploy} | ${t.files} | ${t.js}${hasSerial ? ` | ${m.routes.map((r) => t.serial(r)).join(' | ')}` : ''} |`)
   lines.push(`|---|---|---:|---:|---:|---:|---:${hasSerial ? '|---:'.repeat(m.routes.length) : ''}|`)
   for (const id of m.targets) {
     const a = agg[id]
-    const serial = hasSerial ? ' | ' + m.routes.map((r) => (a.serial?.[r] ? `${f(a.serial[r].ttfbMs, 2)} / ${f(a.serial[r].totalMs, 2)}` : '-')).join(' | ') : ''
+    const serial = hasSerial ? ` | ${m.routes.map((r) => (a.serial?.[r] ? `${f(a.serial[r].ttfbMs, 2)} / ${f(a.serial[r].totalMs, 2)}` : '-')).join(' | ')}` : ''
     lines.push(`| ${id} | ${raw.versions[id]} | ${f(a.coldStartMs)} | ${f(a.idleRssMB)} | ${f(a.deployMB, 1)} | ${f(a.deployFiles)} | ${f(a.clientJsGzKB)}${serial} |`)
   }
   lines.push('')
