@@ -12,7 +12,7 @@ Comece com um teste rápido do dashboard personalizado nas versões otimizadas d
 git clone https://github.com/yeksax/tanstack-vs-next-bench.git
 cd tanstack-vs-next-bench
 pnpm install
-pnpm bench -t to,no -r dashboard -c 10 -d 5 -n 1
+pnpm bench -t "to,no" -r dashboard -c 10 -d 5 -n 1
 ```
 
 No **Windows**, use o PowerShell ou o Prompt de Comando. Se o PowerShell bloquear `pnpm.ps1`, use `pnpm.cmd install` e `pnpm.cmd bench` com as mesmas opções. A coleta de CPU e memória usa o Windows PowerShell e o acesso local a `Win32_Process` via CIM. Você pode rodar tudo sem WSL.
@@ -48,10 +48,10 @@ Use `-r` para escolher as rotas. Se omitir essa opção, o CLI testa todas.
 
 | Objetivo | Comando |
 |---|---|
-| Comparar os frameworks sem cache | `pnpm bench -t tb,nb` |
-| Comparar as versões otimizadas | `pnpm bench -t to,no` |
-| Medir o efeito das otimizações do Next.js no catálogo e no dashboard | `pnpm bench -t nb,no -r products,dashboard` |
-| Comparar as versões do TanStack na API | `pnpm bench -t tb,to -r api` |
+| Comparar os frameworks sem cache | `pnpm bench -t "tb,nb"` |
+| Comparar as versões otimizadas | `pnpm bench -t "to,no"` |
+| Medir o efeito das otimizações do Next.js no catálogo e no dashboard | `pnpm bench -t "nb,no" -r "products,dashboard"` |
+| Comparar as versões do TanStack na API | `pnpm bench -t "tb,to" -r api` |
 | Remover a espera simulada do banco nos quatro apps | `pnpm bench -t all --db-latency 0 --build` |
 
 ## Como ler o relatório
@@ -165,13 +165,13 @@ Use `--build` após alterar um app ou os dados compartilhados. Por padrão, o CL
 O primeiro comando salva uma rodada em `results/catalogo/`. O segundo substitui os relatórios pelos equivalentes em inglês e preserva o JSON.
 
 ```bash
-pnpm bench -t to,no -r products -n 1 -o results/catalogo
+pnpm bench -t "to,no" -r products -n 1 -o results/catalogo
 pnpm bench report results/catalogo --lang en
 ```
 
 ### Executar no Windows pelo GitHub
 
-Em [Benchmark no Windows](https://github.com/yeksax/tanstack-vs-next-bench/actions/workflows/benchmark-windows.yml), use **Run workflow** para executar o dashboard das quatro versões no Windows. A execução é manual. O GitHub guarda os relatórios e o JSON por três dias. A máquina é compartilhada, então use esses resultados para verificar o funcionamento do CLI e compare o desempenho localmente.
+Em [Benchmark no Windows](https://github.com/yeksax/tanstack-vs-next-bench/actions/workflows/benchmark-windows.yml), use **Run workflow** para executar as quatro versões em todas as rotas no Windows. A execução é manual. O GitHub guarda os relatórios e o JSON por três dias. A máquina é compartilhada, então use esses resultados para verificar o funcionamento do CLI e compare o desempenho localmente.
 
 ## Metodologia
 

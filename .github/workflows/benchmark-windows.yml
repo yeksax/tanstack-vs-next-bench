@@ -11,19 +11,19 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v5
       - name: Instalar dependências
         run: pnpm install --frozen-lockfile
-      - name: Executar as quatro versões no Windows
-        run: pnpm bench -t all -r dashboard -c 10 -w 2 -d 5 -n 1 -o results/windows
+      - name: Executar as quatro versões em todas as rotas
+        run: pnpm bench -t "to,no,tb,nb" -c 10 -w 1 -d 3 -n 1 -o results/windows
       - name: Salvar relatórios
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: benchmark-windows
           path: |

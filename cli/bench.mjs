@@ -47,9 +47,9 @@ Opções:
 
 Exemplos:
   node cli/bench.mjs -t all
-  node cli/bench.mjs -t to,no                       # otimizado vs otimizado
-  node cli/bench.mjs -t tanstack-baseline,next-baseline -r products,dashboard -d 30
-  node cli/bench.mjs -t 1,2,3 --lang en --db-latency 0
+  node cli/bench.mjs -t "to,no"                       # otimizado vs otimizado
+  node cli/bench.mjs -t "tanstack-baseline,next-baseline" -r "products,dashboard" -d 30
+  node cli/bench.mjs -t "1,2,3" --lang en --db-latency 0
 `
 
 const { values: opt, positionals } = parseArgs({
@@ -150,7 +150,7 @@ async function main() {
   if (cmd !== 'run' && cmd !== 'build') die(`comando desconhecido "${cmd}"\n${HELP}`)
 
   const targets = await pickTargets().catch((e) => die(e.message))
-  if (cmd === 'run' && targets.length < 2) die('escolha pelo menos dois alvos para comparar (ex.: -t to,no)')
+  if (cmd === 'run' && targets.length < 2) die('escolha pelo menos dois alvos para comparar (ex.: -t "to,no")')
   const routes = (() => { try { return resolveRoutes(opt.routes) } catch (e) { die(e.message) } })()
   const dbLatency = num('db-latency')
 
